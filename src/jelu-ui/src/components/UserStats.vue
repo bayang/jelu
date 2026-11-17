@@ -42,7 +42,7 @@ const getAllStats = () => {
   loading.value = true
   dataService.yearStats()
   .then(res => {
-    let labels = res.map(r => r.year)
+    let labels = res.map(r => r.year != null ? r.year : -1)
 
     const updatedChartData = {
         labels: labels,
@@ -88,12 +88,14 @@ const getAllStats = () => {
 const monthStats: Ref<Array<MonthStats>> = ref([])
 
 const getYearStats = () => {
-  if (currentYear.value != null) {
     loading.value = true
     dataService.monthStatsForYear(currentYear.value)
     .then(res => {
       monthStats.value = res
       let labels = res.map(r => r.month).map(m => {
+        if (m == -1) {
+          return t("reading_events.no_date")
+        }
         const d = dayjs(`2020-${m}-1`).format('MMMM')
         return d
       })
@@ -137,7 +139,6 @@ const getYearStats = () => {
       loading.value = false
       console.log(e)
     })
-  }
 }
 
 const totalStats = () => {
@@ -169,7 +170,7 @@ const chartOptions = ref({
         tooltip: {
             callbacks: {
                 label: function(context) {
-                    let label = context.dataset.label || '';
+                let label = context.dataset.label || '';
                     label += ': ';
                     if (context.dataset.label === t('book.price') && context.parsed.y !== null) {
                       label += ObjectUtils.amountInLocale(context.parsed.y, storedLanguage.value, currency)
@@ -180,10 +181,15 @@ const chartOptions = ref({
                 },
                 title: function(ctx) {
                   let label = ctx.length > 0 ? ctx[0].label : ""
+
                   if (label.length > 0 && label[0] in numbers) {
                     return label
                   }
-                  label = t(`date.${label}`) ?? label
+                  label = t(`date.${label}`)
+                  if (label.startsWith('date.')) {
+                      label = t('reading_events.no_date')
+                    }
+
                   return label
                 }
             }
@@ -283,7 +289,7 @@ const { typographyClasses } = useTypography()
           :key="year"
           :value="year"
         >
-          {{ year }}
+          {{ year != null ? year : t('reading_events.no_date') }}
         </option>
       </select>
       <Bar

@@ -20,6 +20,7 @@ import io.github.bayang.jelu.dto.UserBookUpdateDto
 import io.github.bayang.jelu.dto.UserDto
 import io.github.bayang.jelu.dto.fromBookCreateDto
 import io.github.bayang.jelu.service.FileManager
+import io.github.bayang.jelu.utils.nowDateTime
 import io.github.bayang.jelu.utils.nowInstant
 import io.github.bayang.jelu.utils.sanitizeHtml
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -1191,20 +1192,6 @@ class BookRepository(
         if (book.book != null) {
             update(found.book, fromBookCreateDto(book.book))
         }
-        if (book.lastReadingEvent != null) {
-            readingEventRepository.save(
-                found,
-                CreateReadingEventDto(
-                    eventType = book.lastReadingEvent,
-                    bookId = null,
-                    eventDate = null,
-                    startDate = null,
-                ),
-            )
-            if (bookFinished && book.lastReadingEvent == ReadingEventType.FINISHED) {
-                bookFinished = false
-            }
-        }
         // the book was set as finished vioa current page number or percent read
         // and an event was not already sent above
         if (bookFinished) {
@@ -1213,7 +1200,7 @@ class BookRepository(
                 CreateReadingEventDto(
                     eventType = ReadingEventType.FINISHED,
                     bookId = null,
-                    eventDate = null,
+                    eventDate = nowDateTime(),
                     startDate = null,
                 ),
             )

@@ -10,6 +10,7 @@ import io.github.bayang.jelu.utils.offset
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.exposed.v1.core.Expression
 import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
@@ -43,13 +44,14 @@ class ReadingEventRepository {
         startedBefore: LocalDate?,
         endedAfter: LocalDate?,
         endedBefore: LocalDate?,
+        withoutDate: Boolean,
         pageable: Pageable,
     ): Page<ReadingEvent> {
         val query =
             ReadingEventTable
                 .join(UserBookTable, JoinType.LEFT)
                 .selectAll()
-        if (eventTypes != null && eventTypes.isNotEmpty()) {
+        if (!eventTypes.isNullOrEmpty()) {
             query.andWhere { ReadingEventTable.eventType inList eventTypes }
         }
         if (userId != null) {
@@ -58,21 +60,26 @@ class ReadingEventRepository {
         if (bookId != null) {
             query.andWhere { UserBookTable.book eq bookId }
         }
-        if (endedBefore != null) {
-            val instant = OffsetDateTime.of(endedBefore, LocalTime.MAX, offset())
-            query.andWhere { ReadingEventTable.endDate lessEq instant }
-        }
-        if (endedAfter != null) {
-            val instant = OffsetDateTime.of(endedAfter, LocalTime.MIN, offset())
-            query.andWhere { ReadingEventTable.endDate greaterEq instant }
-        }
-        if (startedBefore != null) {
-            val instant = OffsetDateTime.of(startedBefore, LocalTime.MAX, offset())
-            query.andWhere { ReadingEventTable.startDate lessEq instant }
-        }
-        if (startedAfter != null) {
-            val instant = OffsetDateTime.of(startedAfter, LocalTime.MIN, offset())
-            query.andWhere { ReadingEventTable.startDate greaterEq instant }
+        // mutually exclusive with dates filtering
+        if (withoutDate) {
+            query.andWhere { ReadingEventTable.endDate eq null and (ReadingEventTable.startDate eq null) }
+        } else {
+            if (endedBefore != null) {
+                val instant = OffsetDateTime.of(endedBefore, LocalTime.MAX, offset())
+                query.andWhere { ReadingEventTable.endDate lessEq instant }
+            }
+            if (endedAfter != null) {
+                val instant = OffsetDateTime.of(endedAfter, LocalTime.MIN, offset())
+                query.andWhere { ReadingEventTable.endDate greaterEq instant }
+            }
+            if (startedBefore != null) {
+                val instant = OffsetDateTime.of(startedBefore, LocalTime.MAX, offset())
+                query.andWhere { ReadingEventTable.startDate lessEq instant }
+            }
+            if (startedAfter != null) {
+                val instant = OffsetDateTime.of(startedAfter, LocalTime.MIN, offset())
+                query.andWhere { ReadingEventTable.startDate greaterEq instant }
+            }
         }
         val total = query.count()
         query.limit(pageable.pageSize)
@@ -91,12 +98,12 @@ class ReadingEventRepository {
         eventTypes: List<ReadingEventType>?,
         userId: UUID?,
         bookId: UUID?,
-    ): List<Int> {
+    ): List<Int?> {
         val query =
             ReadingEventTable
                 .join(UserBookTable, JoinType.LEFT)
                 .select(ReadingEventTable.endDate.year())
-        if (eventTypes != null && eventTypes.isNotEmpty()) {
+        if (!eventTypes.isNullOrEmpty()) {
             query.andWhere { ReadingEventTable.eventType inList eventTypes }
         }
         if (userId != null) {
@@ -106,8 +113,12 @@ class ReadingEventRepository {
             query.andWhere { UserBookTable.book eq bookId }
         }
         query.withDistinct(true)
-        // FIXME
-        return query.map { resultRow -> resultRow[ReadingEventTable.endDate.year()] }.toList()
+        return query.map { resultRow -> mapYear(resultRow) }.toList()
+    }
+
+    fun mapYear(resultRow: ResultRow): Int? {
+        println(resultRow)
+        return resultRow.getOrNull(ReadingEventTable.endDate.year())
     }
 
     fun save(
@@ -151,9 +162,24 @@ class ReadingEventRepository {
         ) {
             throw JeluException("start date cannot be after event date")
         }
+        val instant = nowDateTime()
+        // short circuit : dateless terminal event
+        if (createReadingEventDto.eventDate == null &&
+            createReadingEventDto.startDate == null &&
+            createReadingEventDto.eventType != ReadingEventType.CURRENTLY_READING
+        ) {
+            synchronizeReadingProgress(createReadingEventDto, userBook)
+            return ReadingEvent.new {
+                this.creationDate = instant
+                this.startDate = null
+                this.endDate = null
+                this.modificationDate = instant
+                this.eventType = createReadingEventDto.eventType
+                this.userBook = userBook
+            }
+        }
         val alreadyReadingEvent: ReadingEvent? =
             userBook.readingEvents.find { it.eventType == ReadingEventType.CURRENTLY_READING }
-        val instant = nowDateTime()
 
         // we have a previous event,
         // only update lastReadingEvent if the new one has a date and is effectively after the one already existing
@@ -270,6 +296,7 @@ class ReadingEventRepository {
             throw JeluException("start date cannot be after event date")
         } else if (updateReadingEventDto.eventDate != null &&
             updateReadingEventDto.startDate == null &&
+            entity.startDate != null &&
             updateReadingEventDto.eventDate.isBefore(entity.startDate)
         ) {
             throw JeluException("event date cannot be before start date")
@@ -283,16 +310,13 @@ class ReadingEventRepository {
         return entity.apply {
             val instant = nowDateTime()
             this.modificationDate = instant
-            if (updateReadingEventDto.eventDate != null) {
-                this.endDate = updateReadingEventDto.eventDate
-            }
-            if (updateReadingEventDto.startDate != null) {
-                this.startDate = updateReadingEventDto.startDate
-            }
+            this.endDate = updateReadingEventDto.eventDate
+            this.startDate = updateReadingEventDto.startDate
             this.eventType = updateReadingEventDto.eventType
             val lastEvent =
                 this.userBook.readingEvents
-                    .maxByOrNull { e -> e.lastEventDate }
+                    .filter { e -> e.lastEventDate != null }
+                    .maxByOrNull { e: ReadingEvent -> e.lastEventDate!! }
             if (updateReadingEventDto.eventType == ReadingEventType.FINISHED && this.userBook.toRead == true) {
                 this.userBook.toRead = null
             }

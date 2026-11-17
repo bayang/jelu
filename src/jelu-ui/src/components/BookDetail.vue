@@ -136,7 +136,14 @@ watch(() => props.bookId, (newValue, oldValue) => {
 
 const sortedEvents = computed(() => {
   if (book.value && book.value.readingEvents) {
-    return [...book.value.readingEvents].sort((a, b) => dayjs(a.startDate).isAfter(dayjs(b.startDate)) ? -1 : 1)
+    return [...book.value.readingEvents].sort((a, b) => {
+      if (a.startDate == null) {
+        return -1
+      } else if (b.startDate == null) {
+        return -1
+      }
+      return dayjs(a.startDate).isAfter(dayjs(b.startDate)) ? -1 : 1
+    })
   }
   else {
     return []
@@ -1070,19 +1077,22 @@ getBook()
               <p class="capitalize">
                 {{ eventLabel(event.eventType) }}&nbsp;-
               </p>
-              <h3 class="font-semibold">
-                {{ d(event.startDate!!, 'short') }}
+              <h3 v-if="event.startDate != null" class="font-semibold">
+                {{ d(event.startDate, 'short') }}
               </h3>
               <p class="capitalize">
                 {{ t('reading_events.started') }}
               </p>
             </div>
             <div v-else>
-              <h3 class="font-semibold">
+              <h3 v-if="event.startDate != null" class="font-semibold">
                 {{ d(event.startDate!!, 'short') }}
               </h3>
               <p class="capitalize">
                 {{ eventLabel(event.eventType) }}
+              </p>
+              <p v-if="event.startDate == null" class="first-letter:capitalize">
+                {{ t('reading_events.no_date') }}
               </p>
             </div>
             <button
@@ -1144,19 +1154,22 @@ getBook()
               <p class="capitalize">
                 {{ eventLabel(event.eventType) }}&nbsp;-
               </p>
-              <h3 class="font-semibold">
-                {{ d(event.startDate!!, 'short') }}
+              <h3 v-if="event.startDate != null" class="font-semibold">
+                {{ d(event.startDate, 'short') }}
               </h3>
               <p class="capitalize">
                 {{ t('reading_events.started') }}
               </p>
             </div>
             <div v-else>
-              <h3 class="font-semibold">
-                {{ d(event.startDate!!, 'short') }}
+              <h3 v-if="event.startDate != null" class="font-semibold">
+                {{ d(event.startDate, 'short') }}
               </h3>
               <p class="capitalize">
                 {{ eventLabel(event.eventType) }}
+              </p>
+              <p v-if="event.startDate == null" class="first-letter:capitalize">
+                {{ t('reading_events.no_date') }}
               </p>
             </div>
             <button

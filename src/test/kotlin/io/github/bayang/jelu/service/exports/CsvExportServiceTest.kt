@@ -64,7 +64,7 @@ class CsvExportServiceTest(
         tempDir.listFiles()?.forEach {
             it.deleteRecursively()
         }
-        readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content.forEach {
+        readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content.forEach {
             readingEventService.deleteReadingEventById(it.id!!)
         }
         bookService

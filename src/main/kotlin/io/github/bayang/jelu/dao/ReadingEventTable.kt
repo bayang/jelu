@@ -17,7 +17,7 @@ object ReadingEventTable : UUIDTable("reading_event") {
     val modificationDate = timestampWithTimeZone("modification_date")
     val userBook = reference("user_book", UserBookTable, onDelete = ReferenceOption.CASCADE)
     val eventType = enumerationByName("event_type", 200, ReadingEventType::class)
-    val startDate = timestampWithTimeZone("start_date")
+    val startDate = timestampWithTimeZone("start_date").nullable()
     val endDate = timestampWithTimeZone("end_date").nullable()
 }
 
@@ -32,7 +32,7 @@ class ReadingEvent(
     var eventType by ReadingEventTable.eventType
     var startDate by ReadingEventTable.startDate
     var endDate by ReadingEventTable.endDate
-    val lastEventDate: OffsetDateTime
+    val lastEventDate: OffsetDateTime?
         get() {
             endDate?.let { return it }
             return startDate

@@ -86,7 +86,7 @@ class BookServiceTest(
         tempDir.listFiles()?.forEach {
             it.deleteRecursively()
         }
-        readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content.forEach {
+        readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content.forEach {
             readingEventService.deleteReadingEventById(it.id!!)
         }
         bookService
@@ -1558,7 +1558,7 @@ class BookServiceTest(
         Assertions.assertNull(saved.book.image)
         Assertions.assertNull(saved.lastReadingEvent)
         Assertions.assertNull(saved.lastReadingEventDate)
-        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).isEmpty)
+        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).isEmpty)
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -1593,7 +1593,7 @@ class BookServiceTest(
         Assertions.assertNull(saved.book.image)
         Assertions.assertNull(saved.lastReadingEvent)
         Assertions.assertNull(saved.lastReadingEventDate)
-        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).isEmpty)
+        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).isEmpty)
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -1604,7 +1604,6 @@ class BookServiceTest(
                 book = null,
                 toRead = null,
                 currentPageNumber = null,
-                lastReadingEvent = null,
                 owned = null,
                 personalNotes = null,
                 borrowed = null,
@@ -1615,10 +1614,13 @@ class BookServiceTest(
         Assertions.assertEquals(update.currentPageNumber, updated.currentPageNumber)
         Assertions.assertNull(updated.book.pageCount)
         // update progress on a book not currently reading adds the currently reading event
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(
             ReadingEventType.CURRENTLY_READING,
-            readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content[0].eventType,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content[0].eventType,
         )
 
         update =
@@ -1627,7 +1629,6 @@ class BookServiceTest(
                 book = null,
                 toRead = null,
                 currentPageNumber = 20,
-                lastReadingEvent = null,
                 owned = null,
                 personalNotes = null,
                 borrowed = null,
@@ -1637,10 +1638,13 @@ class BookServiceTest(
         Assertions.assertNull(updated.percentRead)
         Assertions.assertEquals(update.currentPageNumber, updated.currentPageNumber)
         Assertions.assertNull(updated.book.pageCount)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(
             ReadingEventType.CURRENTLY_READING,
-            readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content[0].eventType,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content[0].eventType,
         )
 
         update =
@@ -1649,7 +1653,6 @@ class BookServiceTest(
                 book = BookCreateDto(pageCount = 100),
                 toRead = null,
                 currentPageNumber = null,
-                lastReadingEvent = null,
                 owned = null,
                 personalNotes = null,
                 borrowed = null,
@@ -1659,10 +1662,13 @@ class BookServiceTest(
         Assertions.assertEquals(0, updated.percentRead)
         Assertions.assertNull(updated.currentPageNumber)
         Assertions.assertEquals(update.book?.pageCount, updated.book.pageCount)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(
             ReadingEventType.CURRENTLY_READING,
-            readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content[0].eventType,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content[0].eventType,
         )
 
         update =
@@ -1671,7 +1677,6 @@ class BookServiceTest(
                 book = BookCreateDto(pageCount = 100),
                 toRead = null,
                 currentPageNumber = 40,
-                lastReadingEvent = null,
                 owned = null,
                 personalNotes = null,
                 borrowed = null,
@@ -1681,10 +1686,13 @@ class BookServiceTest(
         Assertions.assertEquals(40, updated.percentRead)
         Assertions.assertEquals(40, updated.currentPageNumber)
         Assertions.assertEquals(100, updated.book.pageCount)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(
             ReadingEventType.CURRENTLY_READING,
-            readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content[0].eventType,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content[0].eventType,
         )
 
         update =
@@ -1693,7 +1701,6 @@ class BookServiceTest(
                 book = BookCreateDto(pageCount = 100),
                 toRead = null,
                 currentPageNumber = 100,
-                lastReadingEvent = null,
                 owned = null,
                 personalNotes = null,
                 borrowed = null,
@@ -1703,10 +1710,13 @@ class BookServiceTest(
         Assertions.assertEquals(100, updated.percentRead)
         Assertions.assertEquals(100, updated.currentPageNumber)
         Assertions.assertEquals(100, updated.book.pageCount)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(
             ReadingEventType.FINISHED,
-            readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content[0].eventType,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content[0].eventType,
         )
 
         update =
@@ -1715,7 +1725,6 @@ class BookServiceTest(
                 book = BookCreateDto(pageCount = 100),
                 toRead = null,
                 currentPageNumber = 0,
-                lastReadingEvent = null,
                 owned = null,
                 personalNotes = null,
                 borrowed = null,
@@ -1725,10 +1734,13 @@ class BookServiceTest(
         Assertions.assertEquals(0, updated.percentRead)
         Assertions.assertEquals(0, updated.currentPageNumber)
         Assertions.assertEquals(100, updated.book.pageCount)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(
             ReadingEventType.FINISHED,
-            readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content[0].eventType,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content[0].eventType,
         )
     }
 
@@ -1841,7 +1853,10 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -1875,7 +1890,10 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -1944,7 +1962,10 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -2000,7 +2021,7 @@ class BookServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertNull(saved.lastReadingEvent)
         Assertions.assertNull(saved.lastReadingEventDate)
-        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).isEmpty)
+        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).isEmpty)
         Assertions.assertNull(saved.book.image)
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
     }
@@ -2046,7 +2067,7 @@ class BookServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertNull(saved.lastReadingEvent)
         Assertions.assertNull(saved.lastReadingEventDate)
-        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).isEmpty)
+        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).isEmpty)
         Assertions.assertTrue(saved.book.image!!.contains(slugify(savedBook.title), true))
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
     }
@@ -2079,7 +2100,7 @@ class BookServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertNull(saved.lastReadingEvent)
         Assertions.assertNull(saved.lastReadingEventDate)
-        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).isEmpty)
+        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).isEmpty)
         // Assertions.assertTrue(saved.book.image!!.contains(slugify(savedBook.title), true))
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         val c2 =
@@ -2151,7 +2172,7 @@ class BookServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertNull(saved.lastReadingEvent)
         Assertions.assertNull(saved.lastReadingEventDate)
-        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).isEmpty)
+        Assertions.assertTrue(readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).isEmpty)
         Assertions.assertTrue(saved.book.image!!.contains(slugify(modified.title), true))
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
     }
@@ -2184,14 +2205,16 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
 
         val updater =
             UserBookUpdateDto(
-                ReadingEventType.FINISHED,
                 personalNotes = "new notes",
                 owned = false,
                 book = null,
@@ -2212,17 +2235,20 @@ class BookServiceTest(
         Assertions.assertNull(updated.book.librarythingId)
         Assertions.assertEquals(updater.owned, updated.owned)
         Assertions.assertEquals(saved.toRead, updated.toRead)
-        Assertions.assertEquals(100, updated.percentRead)
+        Assertions.assertEquals(50, updated.percentRead)
         Assertions.assertEquals(updater.personalNotes, updated.personalNotes)
         Assertions.assertNotNull(updated.creationDate)
         Assertions.assertNotNull(updated.modificationDate)
         Assertions.assertNotNull(updated.book.creationDate)
         Assertions.assertNotNull(updated.book.modificationDate)
         Assertions.assertTrue(updated.book.image!!.contains(slugify(updated.book.title), true))
-        Assertions.assertEquals(ReadingEventType.FINISHED, updated.lastReadingEvent)
+        Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
         Assertions.assertEquals(1, updated.readingEvents?.size)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -2256,7 +2282,10 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -2337,14 +2366,16 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
 
         val updater =
             UserBookUpdateDto(
-                ReadingEventType.DROPPED,
                 personalNotes = "new notes",
                 owned = false,
                 book = null,
@@ -2373,10 +2404,13 @@ class BookServiceTest(
         Assertions.assertNotNull(updated.book.creationDate)
         Assertions.assertNotNull(updated.book.modificationDate)
         Assertions.assertTrue(updated.book.image!!.contains(slugify(updated.book.title), true))
-        Assertions.assertEquals(ReadingEventType.DROPPED, updated.lastReadingEvent)
+        Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
         Assertions.assertEquals(2, updated.readingEvents?.size)
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -2394,7 +2428,10 @@ class BookServiceTest(
         Assertions.assertEquals(createBook.isbn10, saved.book.isbn10)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
         Assertions.assertEquals(1, bookService.stats(user().id!!).read)
@@ -2402,9 +2439,10 @@ class BookServiceTest(
         Assertions.assertEquals(0, bookService.stats(user().id!!).dropped)
         Assertions.assertEquals(1, bookService.stats(user().id!!).total)
 
+        // weird case, since percentRead is set we create a currently reading,
+        // and since lastreading event is set we also create a dateless dropped event
         val updater =
             UserBookUpdateDto(
-                ReadingEventType.DROPPED,
                 personalNotes = "new notes",
                 owned = false,
                 book = null,
@@ -2415,12 +2453,15 @@ class BookServiceTest(
                 price = null,
             )
         val updated = bookService.update(saved.id!!, updater, null)
-        Assertions.assertEquals(ReadingEventType.DROPPED, updated.lastReadingEvent)
+        Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
         Assertions.assertEquals(2, updated.readingEvents?.size)
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, bookService.stats(user().id!!).read)
-        Assertions.assertEquals(1, bookService.stats(user().id!!).dropped)
+        Assertions.assertEquals(0, bookService.stats(user().id!!).dropped)
         Assertions.assertEquals(0, bookService.stats(user().id!!).unread)
         Assertions.assertEquals(1, bookService.stats(user().id!!).total)
 
@@ -2435,12 +2476,11 @@ class BookServiceTest(
 
         val updater2 =
             UserBookUpdateDto(
-                ReadingEventType.FINISHED,
                 personalNotes = "new notes",
                 owned = false,
                 book = null,
                 toRead = null,
-                percentRead = 50,
+                percentRead = 100,
                 borrowed = true,
                 currentPageNumber = null,
                 price = null,
@@ -2482,14 +2522,16 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
 
         val updater =
             UserBookUpdateDto(
-                ReadingEventType.DROPPED,
                 personalNotes = "new notes",
                 owned = false,
                 book = createBook.copy(image = null),
@@ -2519,10 +2561,13 @@ class BookServiceTest(
         Assertions.assertNotNull(updated.book.creationDate)
         Assertions.assertNotNull(updated.book.modificationDate)
         Assertions.assertNull(updated.book.image)
-        Assertions.assertEquals(ReadingEventType.DROPPED, updated.lastReadingEvent)
+        Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
         Assertions.assertEquals(2, updated.readingEvents?.size)
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -2556,14 +2601,16 @@ class BookServiceTest(
         Assertions.assertTrue(saved.book.image!!.contains(slugify(saved.book.title), true))
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
 
         val updater =
             UserBookUpdateDto(
-                ReadingEventType.DROPPED,
                 personalNotes = "new notes",
                 owned = false,
                 book = null,
@@ -2599,10 +2646,13 @@ class BookServiceTest(
         Assertions.assertNotNull(updated.book.creationDate)
         Assertions.assertNotNull(updated.book.modificationDate)
         Assertions.assertTrue(updated.book.image!!.contains(slugify(updated.book.title), true))
-        Assertions.assertEquals(ReadingEventType.DROPPED, updated.lastReadingEvent)
+        Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
         Assertions.assertEquals(2, updated.readingEvents?.size)
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(1, File(jeluProperties.files.images).listFiles().size)
         entitiesIds = luceneHelper.searchEntitiesIds("title1", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
@@ -2642,12 +2692,12 @@ class BookServiceTest(
         Assertions.assertNotNull(saved2)
         var nb = bookService.findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(2, nb)
-        var eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements
+        var eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(2, eventsNb)
         bookService.deleteUserBookById(saved1.id!!)
         nb = bookService.findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(1, nb)
-        eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements
+        eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(1, eventsNb)
     }
 
@@ -2685,7 +2735,7 @@ class BookServiceTest(
         Assertions.assertNotNull(saved2)
         var nb = bookService.findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(2, nb)
-        var eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements
+        var eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(2, eventsNb)
         var authorsNb = bookService.findAllAuthors(null, pageable = Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(1, authorsNb)
@@ -2697,7 +2747,7 @@ class BookServiceTest(
         Assertions.assertEquals(0, nb)
         authorsNb = bookService.findAllAuthors(null, pageable = Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(0, authorsNb)
-        eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements
+        eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(0, eventsNb)
         tagsNb = bookService.findAllTags(null, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(2, tagsNb)

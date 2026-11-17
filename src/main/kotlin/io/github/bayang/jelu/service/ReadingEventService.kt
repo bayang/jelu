@@ -25,10 +25,22 @@ class ReadingEventService(
         startedBefore: LocalDate?,
         endedAfter: LocalDate?,
         endedBefore: LocalDate?,
+        withoutDate: Boolean = false,
         pageable: Pageable,
-    ) = readingEventRepository.findAll(eventTypes, userId, bookId, startedAfter, startedBefore, endedAfter, endedBefore, pageable).map {
-        it.toReadingEventDto()
-    }
+    ) = readingEventRepository
+        .findAll(
+            eventTypes,
+            userId,
+            bookId,
+            startedAfter,
+            startedBefore,
+            endedAfter,
+            endedBefore,
+            withoutDate,
+            pageable,
+        ).map {
+            it.toReadingEventDto()
+        }
 
     @Transactional
     fun findAllForStats(
@@ -39,10 +51,22 @@ class ReadingEventService(
         startedBefore: LocalDate?,
         endedAfter: LocalDate?,
         endedBefore: LocalDate?,
+        withoutDate: Boolean = false,
         pageable: Pageable,
-    ) = readingEventRepository.findAll(eventTypes, userId, bookId, startedAfter, startedBefore, endedAfter, endedBefore, pageable).map {
-        it.toReadingEventStatsDto()
-    }
+    ) = readingEventRepository
+        .findAll(
+            eventTypes,
+            userId,
+            bookId,
+            startedAfter,
+            startedBefore,
+            endedAfter,
+            endedBefore,
+            withoutDate,
+            pageable,
+        ).map {
+            it.toReadingEventStatsDto()
+        }
 
     @Transactional
     fun findYears(

@@ -262,13 +262,6 @@ class CsvImportService(
                         bookService.update(
                             userbook.id!!,
                             UserBookUpdateDto(
-                                if ((readStatusEnum == ReadingEventType.CURRENTLY_READING || readStatusEnum == ReadingEventType.DROPPED) &&
-                                    userbook.lastReadingEvent == null
-                                ) {
-                                    readStatusEnum
-                                } else {
-                                    null
-                                },
                                 if (userbook.personalNotes.isNullOrBlank()) importEntity.personalNotes else null,
                                 if (userbook.owned == null) importEntity.owned else null,
                                 merge(book, bookFromDb),

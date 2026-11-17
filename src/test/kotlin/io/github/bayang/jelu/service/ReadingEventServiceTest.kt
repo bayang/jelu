@@ -61,7 +61,7 @@ class ReadingEventServiceTest(
         tempDir.listFiles().forEach {
             it.deleteRecursively()
         }
-        readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content.forEach {
+        readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content.forEach {
             readingEventService.deleteReadingEventById(it.id!!)
         }
         bookService
@@ -98,17 +98,19 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val updater =
             UserBookUpdateDto(
-                ReadingEventType.DROPPED,
                 personalNotes = "new notes",
                 owned = false,
                 book = null,
                 toRead = null,
-                percentRead = 50,
+                percentRead = null,
                 borrowed = null,
                 currentPageNumber = null,
                 price = null,
@@ -124,16 +126,19 @@ class ReadingEventServiceTest(
         Assertions.assertNull(updated.book.librarythingId)
         Assertions.assertEquals(updater.owned, updated.owned)
         Assertions.assertEquals(saved.toRead, updated.toRead)
-        Assertions.assertEquals(updater.percentRead, updated.percentRead)
+        Assertions.assertEquals(0, updated.percentRead)
         Assertions.assertEquals(updater.personalNotes, updated.personalNotes)
         Assertions.assertNotNull(updated.creationDate)
         Assertions.assertNotNull(updated.modificationDate)
         Assertions.assertNotNull(updated.book.creationDate)
         Assertions.assertNotNull(updated.book.modificationDate)
-        Assertions.assertEquals(ReadingEventType.DROPPED, updated.lastReadingEvent)
+        Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
         Assertions.assertEquals(1, updated.readingEvents?.size)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
     }
 
@@ -160,17 +165,19 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val updater =
             UserBookUpdateDto(
-                ReadingEventType.DROPPED,
                 personalNotes = "new notes",
                 owned = false,
                 book = null,
                 toRead = null,
-                percentRead = 50,
+                percentRead = null,
                 borrowed = null,
                 currentPageNumber = null,
                 price = null,
@@ -186,17 +193,20 @@ class ReadingEventServiceTest(
         Assertions.assertNull(updated.book.librarythingId)
         Assertions.assertEquals(updater.owned, updated.owned)
         Assertions.assertEquals(saved.toRead, updated.toRead)
-        Assertions.assertEquals(updater.percentRead, updated.percentRead)
+        Assertions.assertEquals(0, updated.percentRead)
         Assertions.assertEquals(updated.borrowed, saved.borrowed)
         Assertions.assertEquals(updater.personalNotes, updated.personalNotes)
         Assertions.assertNotNull(updated.creationDate)
         Assertions.assertNotNull(updated.modificationDate)
         Assertions.assertNotNull(updated.book.creationDate)
         Assertions.assertNotNull(updated.book.modificationDate)
-        Assertions.assertEquals(ReadingEventType.DROPPED, updated.lastReadingEvent)
+        Assertions.assertEquals(ReadingEventType.FINISHED, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
-        Assertions.assertEquals(2, updated.readingEvents?.size)
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(1, updated.readingEvents?.size)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
     }
 
@@ -223,7 +233,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysBefore = nowDateTime().minus(30, ChronoUnit.DAYS)
@@ -244,11 +257,17 @@ class ReadingEventServiceTest(
         // TODO investigate exposed date change
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().minus(242, ChronoUnit.MINUTES))!!)
 
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         readingEventService.deleteReadingEventById(newEvent.id!!)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         userbook = bookService.findUserBookById(saved.id)
         Assertions.assertEquals(ReadingEventType.FINISHED, userbook.lastReadingEvent)
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().minus(242, ChronoUnit.MINUTES))!!)
@@ -277,7 +296,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysBefore = nowDateTime().minus(30, ChronoUnit.DAYS)
@@ -317,7 +339,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysAfter = nowDateTime().plus(30, ChronoUnit.DAYS)
@@ -337,11 +362,17 @@ class ReadingEventServiceTest(
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, userbook.lastReadingEvent)
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().plus(29, ChronoUnit.DAYS))!!)
 
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         readingEventService.deleteReadingEventById(newEvent.id!!)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         userbook = bookService.findUserBookById(saved.id)
         Assertions.assertEquals(ReadingEventType.FINISHED, userbook.lastReadingEvent)
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().minus(682, ChronoUnit.MINUTES))!!)
@@ -370,7 +401,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysAfter = nowDateTime().plus(30, ChronoUnit.DAYS)
@@ -391,11 +425,17 @@ class ReadingEventServiceTest(
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().plus(29, ChronoUnit.DAYS))!!)
         Assertions.assertNull(userbook.toRead)
 
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         readingEventService.deleteReadingEventById(newEvent.id!!)
-        Assertions.assertEquals(0, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            0,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         userbook = bookService.findUserBookById(saved.id)
         Assertions.assertNull(userbook.lastReadingEvent)
         Assertions.assertNull(userbook.lastReadingEventDate)
@@ -426,7 +466,10 @@ class ReadingEventServiceTest(
         var nbUserBooks = bookService.findUserBookByCriteria(user.id!!, null, null, null, null, null, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(0, nbUserBooks)
 
-        Assertions.assertEquals(0, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            0,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
 
         val dateAfter = nowDateTime().plus(1, ChronoUnit.DAYS)
         val newEvent =
@@ -443,7 +486,10 @@ class ReadingEventServiceTest(
         nbUserBooks = bookService.findUserBookByCriteria(user.id, null, null, null, null, null, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(1, nbUserBooks)
 
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
     }
 
     @Test
@@ -481,7 +527,10 @@ class ReadingEventServiceTest(
                 user(),
             )
         }
-        Assertions.assertEquals(0, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            0,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
     }
 
     @Test
@@ -508,7 +557,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysAfter = nowDateTime().plus(30, ChronoUnit.DAYS)
@@ -530,7 +582,10 @@ class ReadingEventServiceTest(
         Assertions.assertEquals(0, userbook.percentRead)
         Assertions.assertEquals(0, userbook.currentPageNumber)
 
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val updated =
@@ -576,7 +631,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysAfter = nowDateTime().plus(30, ChronoUnit.DAYS)
@@ -596,7 +654,10 @@ class ReadingEventServiceTest(
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, userbook.lastReadingEvent)
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().plus(29, ChronoUnit.DAYS))!!)
 
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         assertThrows<JeluException>("start date is after end date") {
@@ -639,7 +700,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysAfter = nowDateTime().plus(30, ChronoUnit.DAYS)
@@ -659,7 +723,10 @@ class ReadingEventServiceTest(
         Assertions.assertEquals(ReadingEventType.FINISHED, userbook.lastReadingEvent)
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().plus(29, ChronoUnit.DAYS))!!)
 
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         assertThrows<JeluException>("start date is after end date") {
@@ -702,7 +769,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysAfter = nowDateTime().plus(30, ChronoUnit.DAYS)
@@ -722,7 +792,10 @@ class ReadingEventServiceTest(
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, userbook.lastReadingEvent)
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().plus(29, ChronoUnit.DAYS))!!)
 
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         assertThrows<JeluException>("start date is after end date") {
@@ -765,7 +838,10 @@ class ReadingEventServiceTest(
         Assertions.assertNotNull(saved.book.modificationDate)
         Assertions.assertEquals(ReadingEventType.FINISHED, saved.lastReadingEvent)
         Assertions.assertNotNull(saved.lastReadingEventDate)
-        Assertions.assertEquals(1, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            1,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val thirtyDaysAfter = nowDateTime().plus(30, ChronoUnit.DAYS)
@@ -785,7 +861,10 @@ class ReadingEventServiceTest(
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, userbook.lastReadingEvent)
         Assertions.assertTrue(userbook.lastReadingEventDate?.isAfter(nowDateTime().plus(29, ChronoUnit.DAYS))!!)
 
-        Assertions.assertEquals(2, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            2,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
         val threeYearsBefore = OffsetDateTime.now(ZoneId.systemDefault()).minusYears(3)
@@ -803,24 +882,27 @@ class ReadingEventServiceTest(
 
         userbook = bookService.findUserBookById(saved.id)
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, userbook.lastReadingEvent)
-        Assertions.assertEquals(3, readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).totalElements)
+        Assertions.assertEquals(
+            3,
+            readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
+        )
 
         val farPast = OffsetDateTime.now(ZoneId.systemDefault()).minusYears(4).toLocalDate()
-        val beforeAll = readingEventService.findAll(null, null, null, farPast, null, null, null, Pageable.ofSize(30))
+        val beforeAll = readingEventService.findAll(null, null, null, farPast, null, null, null, false, Pageable.ofSize(30))
         Assertions.assertEquals(3, beforeAll.totalElements)
 
-        val nothingBefore = readingEventService.findAll(null, null, null, null, farPast, null, null, Pageable.ofSize(30))
+        val nothingBefore = readingEventService.findAll(null, null, null, null, farPast, null, null, false, Pageable.ofSize(30))
         Assertions.assertEquals(0, nothingBefore.totalElements)
 
         val twoYearsBefore = OffsetDateTime.now(ZoneId.systemDefault()).minusYears(2).toLocalDate()
-        val before2Years = readingEventService.findAll(null, null, null, twoYearsBefore, null, null, null, Pageable.ofSize(30))
+        val before2Years = readingEventService.findAll(null, null, null, twoYearsBefore, null, null, null, false, Pageable.ofSize(30))
         Assertions.assertEquals(2, before2Years.totalElements)
 
-        val after2Years = readingEventService.findAll(null, null, null, null, twoYearsBefore, null, null, Pageable.ofSize(30))
+        val after2Years = readingEventService.findAll(null, null, null, null, twoYearsBefore, null, null, false, Pageable.ofSize(30))
         Assertions.assertEquals(1, after2Years.totalElements)
 
         val farFuture = OffsetDateTime.now(ZoneId.systemDefault()).plusYears(4).toLocalDate()
-        val afterAll = readingEventService.findAll(null, null, null, farFuture, null, null, null, Pageable.ofSize(30))
+        val afterAll = readingEventService.findAll(null, null, null, farFuture, null, null, null, false, Pageable.ofSize(30))
         Assertions.assertEquals(0, afterAll.totalElements)
 
         val thirtyOneDaysAfter = LocalDate.ofInstant(nowInstant().plus(31, ChronoUnit.DAYS), ZoneId.systemDefault())
@@ -834,6 +916,7 @@ class ReadingEventServiceTest(
                 thirtyOneDaysAfter,
                 null,
                 null,
+                false,
                 Pageable.ofSize(30),
             )
         Assertions.assertEquals(1, between.totalElements)
@@ -848,11 +931,12 @@ class ReadingEventServiceTest(
                 thirtyOneDaysAfter,
                 null,
                 null,
+                false,
                 Pageable.ofSize(30),
             )
         Assertions.assertEquals(1, betweenSameDayAtMorning.totalElements)
 
-        val betweenFarDates = readingEventService.findAll(null, null, null, farPast, farFuture, null, null, Pageable.ofSize(30))
+        val betweenFarDates = readingEventService.findAll(null, null, null, farPast, farFuture, null, null, false, Pageable.ofSize(30))
         Assertions.assertEquals(3, betweenFarDates.totalElements)
     }
 
