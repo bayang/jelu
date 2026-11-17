@@ -91,10 +91,10 @@ class BookServiceTest(
         }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(100))
-            .forEach { bookService.deleteUserBookById(it.id!!) }
+            .forEach { bookService.deleteUserBookById(it.id!!, user()) }
         bookService
             .findUserBookByCriteria(user2().id!!, null, null, null, null, null, Pageable.ofSize(100))
-            .forEach { bookService.deleteUserBookById(it.id!!) }
+            .forEach { bookService.deleteUserBookById(it.id!!, user()) }
         bookService.findAllAuthors(null, pageable = Pageable.ofSize(30)).forEach {
             bookService.deleteAuthorById(it.id!!)
         }
@@ -1609,7 +1609,7 @@ class BookServiceTest(
                 borrowed = null,
                 price = null,
             )
-        var updated = bookService.update(saved.id!!, update)
+        var updated = bookService.update(saved.id!!, update, user())
         Assertions.assertEquals(update.percentRead, updated.percentRead)
         Assertions.assertEquals(update.currentPageNumber, updated.currentPageNumber)
         Assertions.assertNull(updated.book.pageCount)
@@ -1634,7 +1634,7 @@ class BookServiceTest(
                 borrowed = null,
                 price = null,
             )
-        updated = bookService.update(saved.id, update)
+        updated = bookService.update(saved.id, update, user())
         Assertions.assertNull(updated.percentRead)
         Assertions.assertEquals(update.currentPageNumber, updated.currentPageNumber)
         Assertions.assertNull(updated.book.pageCount)
@@ -1658,7 +1658,7 @@ class BookServiceTest(
                 borrowed = null,
                 price = null,
             )
-        updated = bookService.update(saved.id, update)
+        updated = bookService.update(saved.id, update, user())
         Assertions.assertEquals(0, updated.percentRead)
         Assertions.assertNull(updated.currentPageNumber)
         Assertions.assertEquals(update.book?.pageCount, updated.book.pageCount)
@@ -1682,7 +1682,7 @@ class BookServiceTest(
                 borrowed = null,
                 price = null,
             )
-        updated = bookService.update(saved.id, update)
+        updated = bookService.update(saved.id, update, user())
         Assertions.assertEquals(40, updated.percentRead)
         Assertions.assertEquals(40, updated.currentPageNumber)
         Assertions.assertEquals(100, updated.book.pageCount)
@@ -1706,7 +1706,7 @@ class BookServiceTest(
                 borrowed = null,
                 price = null,
             )
-        updated = bookService.update(saved.id, update)
+        updated = bookService.update(saved.id, update, user())
         Assertions.assertEquals(100, updated.percentRead)
         Assertions.assertEquals(100, updated.currentPageNumber)
         Assertions.assertEquals(100, updated.book.pageCount)
@@ -1730,7 +1730,7 @@ class BookServiceTest(
                 borrowed = null,
                 price = null,
             )
-        updated = bookService.update(saved.id, update)
+        updated = bookService.update(saved.id, update, user())
         Assertions.assertEquals(0, updated.percentRead)
         Assertions.assertEquals(0, updated.currentPageNumber)
         Assertions.assertEquals(100, updated.book.pageCount)
@@ -2224,7 +2224,7 @@ class BookServiceTest(
                 currentPageNumber = null,
                 price = null,
             )
-        val updated = bookService.update(saved.id!!, updater, null)
+        val updated = bookService.update(saved.id!!, updater, user())
         Assertions.assertEquals(createBook.title, updated.book.title)
         Assertions.assertEquals(createBook.isbn10, updated.book.isbn10)
         Assertions.assertEquals(createBook.isbn13?.trim(), updated.book.isbn13)
@@ -2385,7 +2385,7 @@ class BookServiceTest(
                 currentPageNumber = null,
                 price = null,
             )
-        val updated = bookService.update(saved.id!!, updater, null)
+        val updated = bookService.update(saved.id!!, updater, user())
         Assertions.assertEquals(createBook.title, updated.book.title)
         Assertions.assertEquals(createBook.isbn10, updated.book.isbn10)
         Assertions.assertEquals(createBook.isbn13?.trim(), updated.book.isbn13)
@@ -2452,7 +2452,7 @@ class BookServiceTest(
                 currentPageNumber = null,
                 price = null,
             )
-        val updated = bookService.update(saved.id!!, updater, null)
+        val updated = bookService.update(saved.id!!, updater, user())
         Assertions.assertEquals(ReadingEventType.CURRENTLY_READING, updated.lastReadingEvent)
         Assertions.assertNotNull(updated.lastReadingEventDate)
         Assertions.assertEquals(2, updated.readingEvents?.size)
@@ -2485,7 +2485,7 @@ class BookServiceTest(
                 currentPageNumber = null,
                 price = null,
             )
-        val updated2 = bookService.update(saved2.id!!, updater2, null)
+        val updated2 = bookService.update(saved2.id!!, updater2, user())
         Assertions.assertEquals(ReadingEventType.FINISHED, updated2.lastReadingEvent)
         Assertions.assertNotNull(updated2.lastReadingEventDate)
         Assertions.assertEquals(1, updated2.readingEvents?.size)
@@ -2542,7 +2542,7 @@ class BookServiceTest(
                 price = null,
             )
         // val replacementFile = MockMultipartFile("test-replace-cover.jpg", "test-replace-cover.jpg", "image/jpeg", this::class.java.getResourceAsStream("test-cover.jpg"))
-        val updated = bookService.update(saved.id!!, updater, null)
+        val updated = bookService.update(saved.id!!, updater, null, user())
         Assertions.assertEquals(createBook.title, updated.book.title)
         Assertions.assertEquals(createBook.isbn10, updated.book.isbn10)
         Assertions.assertEquals(createBook.isbn13?.trim(), updated.book.isbn13)
@@ -2627,7 +2627,7 @@ class BookServiceTest(
                 "image/jpeg",
                 this::class.java.getResourceAsStream("test-cover.jpg"),
             )
-        val updated = bookService.update(saved.id!!, updater, replacementFile)
+        val updated = bookService.update(saved.id!!, updater, replacementFile, user())
         Assertions.assertEquals(createBook.title, updated.book.title)
         Assertions.assertEquals(createBook.isbn10, updated.book.isbn10)
         Assertions.assertEquals(createBook.isbn13?.trim(), updated.book.isbn13)
@@ -2694,7 +2694,7 @@ class BookServiceTest(
         Assertions.assertEquals(2, nb)
         var eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(2, eventsNb)
-        bookService.deleteUserBookById(saved1.id!!)
+        bookService.deleteUserBookById(saved1.id!!, user())
         nb = bookService.findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30)).totalElements
         Assertions.assertEquals(1, nb)
         eventsNb = readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements

@@ -156,8 +156,9 @@ class BookService(
     fun update(
         userBookId: UUID,
         book: UserBookUpdateDto,
+        user: UserDto,
     ): UserBookLightDto {
-        val res = bookRepository.update(userBookId, book)
+        val res = bookRepository.update(userBookId, book, user)
         searchIndexService.bookUpdated(res.book)
         return res.toUserBookLightDto()
     }
@@ -166,9 +167,10 @@ class BookService(
         userBookId: UUID,
         book: UserBookUpdateDto,
         file: MultipartFile?,
+        user: UserDto,
     ): UserBookLightDto =
         withStagedCover(book.book?.image, file) { stagedCover ->
-            bookPersistenceService.update(userBookId, book, file, stagedCover)
+            bookPersistenceService.update(userBookId, book, file, stagedCover, user)
         }
 
     fun save(
@@ -336,8 +338,11 @@ class BookService(
     ): SeriesDto = bookRepository.saveSeries(series, user).toSeriesDto()
 
     @Transactional
-    fun deleteUserBookById(userbookId: UUID) {
-        bookRepository.deleteUserBookById(userbookId)
+    fun deleteUserBookById(
+        userbookId: UUID,
+        user: UserDto,
+    ) {
+        bookRepository.deleteUserBookById(userbookId, user)
     }
 
     @Transactional
@@ -487,8 +492,11 @@ class BookService(
     ): Page<BookDto> = bookRepository.findAuthorBooksById(authorId, user, pageable, libaryFilter, role).map { book -> book.toBookDto() }
 
     @Transactional
-    fun bulkEditUserbooks(userBookBulkUpdateDto: UserBookBulkUpdateDto): Int {
-        val res = bookRepository.bulkEditUserbooks(userBookBulkUpdateDto)
+    fun bulkEditUserbooks(
+        userBookBulkUpdateDto: UserBookBulkUpdateDto,
+        user: UserDto,
+    ): Int {
+        val res = bookRepository.bulkEditUserbooks(userBookBulkUpdateDto, user)
         if (!userBookBulkUpdateDto.removeTags.isNullOrEmpty() || !userBookBulkUpdateDto.addTags.isNullOrEmpty()) {
             val bookIds =
                 bookRepository.findUserBookByIdInList(userBookBulkUpdateDto.ids).map { ub -> ub.book.id.value }.toList()

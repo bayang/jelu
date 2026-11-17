@@ -51,7 +51,7 @@ class ReviewServiceTest(
             .forEach { reviewDto -> reviewService.delete(reviewDto.id!!) }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30))
-            .forEach { bookService.deleteUserBookById(it.id!!) }
+            .forEach { bookService.deleteUserBookById(it.id!!, user()) }
         userService.findAll(null).forEach { userService.deleteUser(it.id!!) }
     }
 

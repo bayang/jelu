@@ -1,6 +1,7 @@
 package io.github.bayang.jelu.controllers
 
 import io.github.bayang.jelu.errors.JeluAuthenticationException
+import io.github.bayang.jelu.errors.JeluAuthorizationException
 import io.github.bayang.jelu.errors.JeluException
 import io.github.bayang.jelu.errors.JeluNotFoundException
 import io.github.bayang.jelu.errors.JeluValidationException
@@ -53,6 +54,11 @@ class GlobalControllerExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ResponseBody
     fun handleJeluAuthenticationException(e: JeluAuthenticationException): ApiError = ApiError(e.message)
+
+    @ExceptionHandler(JeluAuthorizationException::class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ResponseBody
+    fun handleJeluAuthorizationException(e: JeluAuthorizationException): ApiError = ApiError(e.message)
 
     @ExceptionHandler(JeluValidationException::class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

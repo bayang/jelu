@@ -23,6 +23,7 @@ import io.github.bayang.jelu.dto.SeriesOrderDto
 import io.github.bayang.jelu.dto.TagDto
 import io.github.bayang.jelu.dto.UserBookLightDto
 import io.github.bayang.jelu.dto.UserBookUpdateDto
+import io.github.bayang.jelu.dto.UserDto
 import io.github.bayang.jelu.service.BookService
 import io.github.bayang.jelu.service.ImportService
 import io.github.bayang.jelu.service.ReadingEventService
@@ -48,7 +49,6 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import java.util.stream.Collectors
 import kotlin.random.Random
@@ -88,11 +88,11 @@ class CsvImportService(
     @Async
     fun import(
         file: File,
-        user: UUID,
+        user: UserDto,
         importConfig: ImportConfigurationDto,
     ) {
         val start = System.currentTimeMillis()
-        val userEntity = userService.findUserEntityById(user).toUserDto()
+        val userEntity = userService.findUserEntityById(user.id!!).toUserDto()
         val nowString: String = OffsetDateTime.now(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss"))
         try {
             userMessageService.save(
@@ -112,7 +112,7 @@ class CsvImportService(
         var deltaInSec = (end - start) / 1000
         logger.info { "csv parsing of ${file.absolutePath} ended after : $deltaInSec seconds" }
         // reset status of previous tasks, in case an import was started but not finished
-        importService.updateStatus(ProcessingStatus.PROCESSING, ProcessingStatus.SAVED, user)
+        importService.updateStatus(ProcessingStatus.PROCESSING, ProcessingStatus.SAVED, user.id)
         // process data from db
         val (success, failures) = importFromDb(user, importConfig)
         val renamed = file.renameTo(File(file.parent, "${file.name}.imported"))
@@ -135,14 +135,14 @@ class CsvImportService(
     }
 
     fun importFromDb(
-        user: UUID,
+        user: UserDto,
         importConfig: ImportConfigurationDto,
     ): Pair<Long, Long> {
         var importEntities: List<ImportEntity>? = mutableListOf()
         var success: Long = 0
         var failures: Long = 0
         while (importEntities != null) {
-            importEntities = importService.getByprocessingStatusAndUser(ProcessingStatus.SAVED, user)
+            importEntities = importService.getByprocessingStatusAndUser(ProcessingStatus.SAVED, user.id!!)
             if (importEntities.isEmpty()) {
                 importEntities = null
                 break
@@ -161,7 +161,7 @@ class CsvImportService(
     @Transactional
     private fun importEntity(
         importEntity: ImportEntity,
-        user: UUID,
+        user: UserDto,
         importConfig: ImportConfigurationDto,
     ): ProcessingStatus {
         Thread.sleep(Random.nextLong(from = 200, until = 800))
@@ -184,7 +184,7 @@ class CsvImportService(
                     logger.debug { "no isbn on entity ${importEntity.id}, not fetching metadata" }
                 }
             }
-            val userEntity = userService.findUserEntityById(user).toUserDto()
+            val userEntity = userService.findUserEntityById(user.id!!).toUserDto()
             val book: BookCreateDto = fillBook(importEntity, metadata)
             if (book.title.isBlank() && (book.authors == null || book.authors!!.isEmpty())) {
                 logger.error {
@@ -271,7 +271,7 @@ class CsvImportService(
                                 null,
                                 price = null,
                             ),
-                            null,
+                            user,
                         )
                     } else {
                         // update book only and create userbook
@@ -647,7 +647,7 @@ class CsvImportService(
 
     fun parse(
         file: File,
-        user: UUID,
+        user: UserDto,
         importConfig: ImportConfigurationDto,
     ) {
         if (importConfig.importSource == ImportSource.ISBN_LIST) {
@@ -663,7 +663,7 @@ class CsvImportService(
                         dto.isbn10 = it
                     }
                     if (!dto.isbn13.isNullOrBlank() || !dto.isbn10.isNullOrBlank()) {
-                        importService.save(dto, ProcessingStatus.SAVED, user, importConfig.shouldFetchMetadata)
+                        importService.save(dto, ProcessingStatus.SAVED, user.id!!, importConfig.shouldFetchMetadata)
                         counter.incrementAndGet()
                     } else {
                         logger.info { "input line $it is not a valid ISBN, line is ignored" }
@@ -678,7 +678,7 @@ class CsvImportService(
 
     fun parseCsv(
         file: File,
-        user: UUID,
+        user: UserDto,
         importConfig: ImportConfigurationDto,
     ) {
         val parser =
@@ -703,7 +703,7 @@ class CsvImportService(
                 dto = parseLine(record, importConfig.importSource)
                 if (dto != null) {
                     // save in DB with user info
-                    importService.save(dto, ProcessingStatus.SAVED, user, importConfig.shouldFetchMetadata)
+                    importService.save(dto, ProcessingStatus.SAVED, user.id!!, importConfig.shouldFetchMetadata)
                     count++
                 }
             } catch (e: Exception) {

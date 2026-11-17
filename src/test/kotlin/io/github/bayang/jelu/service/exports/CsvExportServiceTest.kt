@@ -69,7 +69,7 @@ class CsvExportServiceTest(
         }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30))
-            .forEach { bookService.deleteUserBookById(it.id!!) }
+            .forEach { bookService.deleteUserBookById(it.id!!, user()) }
         bookService.findAllAuthors(null, pageable = Pageable.ofSize(30)).forEach {
             bookService.deleteAuthorById(it.id!!)
         }

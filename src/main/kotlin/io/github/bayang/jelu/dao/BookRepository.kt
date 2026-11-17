@@ -19,6 +19,7 @@ import io.github.bayang.jelu.dto.UserBookBulkUpdateDto
 import io.github.bayang.jelu.dto.UserBookUpdateDto
 import io.github.bayang.jelu.dto.UserDto
 import io.github.bayang.jelu.dto.fromBookCreateDto
+import io.github.bayang.jelu.errors.JeluAuthorizationException
 import io.github.bayang.jelu.service.FileManager
 import io.github.bayang.jelu.utils.nowDateTime
 import io.github.bayang.jelu.utils.nowInstant
@@ -1136,8 +1137,12 @@ class BookRepository(
     fun update(
         userBookId: UUID,
         book: UserBookUpdateDto,
+        user: UserDto,
     ): UserBook {
         val found: UserBook = UserBook[userBookId]
+        if (!user.admin && user.id != found.user.id.value) {
+            throw JeluAuthorizationException("not allowed")
+        }
         if (book.owned != null) {
             found.owned = book.owned
         }
@@ -1663,12 +1668,18 @@ class BookRepository(
     }
 
     // FIXME put a limit on the number of ids that can be passed for modification
-    fun bulkEditUserbooks(userBookBulkUpdateDto: UserBookBulkUpdateDto): Int {
+    fun bulkEditUserbooks(
+        userBookBulkUpdateDto: UserBookBulkUpdateDto,
+        user: UserDto,
+    ): Int {
         var tagAdded = 0
         // short circuit if no list operations is needed
         if (!userBookBulkUpdateDto.removeTags.isNullOrEmpty() || !userBookBulkUpdateDto.addTags.isNullOrEmpty()) {
             userBookBulkUpdateDto.ids.forEach {
                 val userbook = UserBook[it]
+                if (!user.admin && user.id != userbook.user.id.value) {
+                    throw JeluAuthorizationException("not allowed")
+                }
                 if (!userBookBulkUpdateDto.removeTags.isNullOrEmpty()) {
                     deleteTagsFromBook(userbook.book.id.value, userBookBulkUpdateDto.removeTags)
                 }
@@ -1686,7 +1697,7 @@ class BookRepository(
         return UserBookTable
             .update(
                 where = {
-                    UserBookTable.id inList userBookBulkUpdateDto.ids
+                    UserBookTable.id inList userBookBulkUpdateDto.ids and (UserBookTable.user eq user.id)
                 },
                 body = {
                     val now = nowInstant()
@@ -1706,9 +1717,16 @@ class BookRepository(
             )
     }
 
-    fun deleteUserBookById(userbookId: UUID) {
+    fun deleteUserBookById(
+        userbookId: UUID,
+        user: UserDto,
+    ) {
         val entity: UserBook = UserBook[userbookId]
-        entity.delete()
+        if (user.admin || user.id == entity.user.id.value) {
+            entity.delete()
+        } else {
+            throw JeluAuthorizationException("not allowed")
+        }
     }
 
     fun deleteUserBookForUser(userId: UUID) {
