@@ -64,7 +64,7 @@ class CsvImportServiceTest(
             it.deleteRecursively()
         }
         importService.deleteByprocessingStatusAndUser(ProcessingStatus.SAVED, user().id!!)
-        readingEventService.findAll(null, null, null, null, null, null, null, Pageable.ofSize(30)).content.forEach {
+        readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content.forEach {
             readingEventService.deleteReadingEventById(it.id!!)
         }
         bookService
@@ -262,7 +262,6 @@ class CsvImportServiceTest(
         Assertions.assertNull(imported.book.image)
         val u =
             UserBookUpdateDto(
-                null,
                 null,
                 null,
                 BookCreateDto(

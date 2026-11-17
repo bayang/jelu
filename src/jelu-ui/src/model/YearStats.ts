@@ -1,7 +1,7 @@
 export interface YearStats {
     dropped: number,
     finished: number,
-    year: number,
+    year?: number,
     pageCount: number,
     price: number,
 }
@@ -9,7 +9,7 @@ export interface YearStats {
 export interface MonthStats {
     dropped: number,
     finished: number,
-    year: number,
+    year?: number,
     month: number,
     pageCount: number,
     price: number,

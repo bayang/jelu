@@ -38,9 +38,16 @@ const getYears = () => {
 }
 
 const eventsForYear = () => {
-  if (currentYear.value !== null) {
+  let low = undefined
+  let high = undefined
+  let withoutDate = true
+  if (currentYear.value != null) {
+    low = `${currentYear.value}-01-01`
+    high = `${currentYear.value + 1}-01-01`
+    withoutDate = false
+  }
     updatePageLoading(true)
-    dataService.myReadingEvents(nonCurrentlyReadingEvents, undefined, undefined, undefined, `${currentYear.value}-01-01`, `${currentYear.value + 1}-01-01`, pageAsNumber.value - 1, perPage.value, 'endDate,desc')
+    dataService.myReadingEvents(nonCurrentlyReadingEvents, undefined, undefined, undefined, low, high, pageAsNumber.value - 1, perPage.value, 'endDate,desc', withoutDate)
     .then(res => {
       total.value = res.totalElements
       yearEvents.value = res.content
@@ -58,7 +65,6 @@ const eventsForYear = () => {
       loading.value = false
       updatePageLoading(false)
     })
-  }
 }
 
 const loading = ref(false)
@@ -92,6 +98,8 @@ const eventsByMonth: Ref<Map<number, Array<ReadingEventWithUserBook>>> = compute
     let month = ev.endDate?.getMonth()
     if (month !== undefined) {
       month ++
+    } else {
+      month = -1
     }
     if (!monthEvents.has(month)) {
       monthEvents.set(month, [ev])
@@ -138,7 +146,7 @@ getYears()
           :key="year"
           :value="year"
         >
-          {{ year }}
+          {{ year != null ? year : t("reading_events.no_date") }}
         </option>
       </select>
       <o-pagination
@@ -174,6 +182,7 @@ getYears()
             :class="typographyClasses"
           >
             <i18n-d
+            v-if="month !== -1"
               tag="span"
               :value="dayjs(`2020-${month}-1`).toDate()"
               :format="{month: 'long'}"
@@ -182,6 +191,7 @@ getYears()
                 <span>{{ props.month }}</span>
               </template>
             </i18n-d>
+            <span v-else>{{ t('reading_events.no_date')}}</span>
           </h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8 gap-2 justify-center justify-items-center justify-self-center">
@@ -199,7 +209,7 @@ getYears()
             >
               <template #date>
                 <div class="badge badge-accent absolute bottom-0 left-1">
-                  {{ d(event.endDate!!, 'short') }}
+                  {{ event.endDate ? d(event.endDate!!, 'short') : t('reading_events.no_date') }}
                 </div>
               </template>
             </book-card>

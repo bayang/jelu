@@ -58,7 +58,7 @@ export interface UserBookBulkUpdate {
     removeTags?: Array<string>,
     addTags?: Array<string>,
 }
-export interface UserBookUpdate {
+export interface UserBookCreate {
   id?: string,
   lastReadingEvent?: ReadingEventType|null,
   lastReadingEventDate?: string,
@@ -69,7 +69,21 @@ export interface UserBookUpdate {
   borrowed?: boolean|null,
   toRead?: boolean|null,
   book?: Book,
-  readingEvents?: Array<ReadingEvent>|null,
   percentRead? : number|null,
   currentPageNumber?: number|null,
+  price?: number|null,
+}
+
+export interface UserBookUpdate {
+  id?: string,
+  creationDate?: string,
+  modificationDate?: string,
+  personalNotes?: string,
+  owned?: boolean|null,
+  borrowed?: boolean|null,
+  toRead?: boolean|null,
+  book?: Book,
+  percentRead? : number|null,
+  currentPageNumber?: number|null,
+  price?: number|null,
 }

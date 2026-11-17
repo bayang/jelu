@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosHeaders, AxiosInstance } from "axios";
-import { UserBook, Book, UserBookBulkUpdate, UserBookUpdate } from "../model/Book";
+import { UserBook, Book, UserBookBulkUpdate, UserBookUpdate, UserBookCreate } from "../model/Book";
 import { Author } from "../model/Author";
 import router from '../router'
 import { CreateUser, LoginHistoryInfo, UpdateUser, User, UserAuthentication } from "../model/User";
@@ -419,7 +419,7 @@ class DataService {
     }
   }
 
-  saveUserBookImage = async (userBook: UserBook, file: File | null, onUploadProgress: any) => {
+  saveUserBookImage = async (userBook: UserBookCreate, file: File | null, onUploadProgress: any) => {
     try {
       const formData = new FormData()
       if (file != null) {
@@ -1141,7 +1141,7 @@ class DataService {
   myReadingEvents = async (eventTypes?: Array<ReadingEventType> | null, bookId?: string,
     startedAfter?: string, startedBefore?: string,
     endedAfter?: string, endedBefore?: string,
-    page?: number, size?: number, sort?: string) => {
+    page?: number, size?: number, sort?: string, withoutDate: boolean = false) => {
     try {
       const response = await this.apiClient.get<Page<ReadingEventWithUserBook>>(`${this.API_READING_EVENTS}/me`, {
         params: {
@@ -1153,7 +1153,8 @@ class DataService {
           endedBefore: endedBefore,
           page: page,
           size: size,
-          sort: sort
+          sort: sort,
+          withoutDate: withoutDate
         },
         paramsSerializer: {
           serialize : (params) => {
@@ -1454,9 +1455,13 @@ class DataService {
     }
   }
 
-  monthStatsForYear = async (year: number) => {
+  monthStatsForYear = async (year: number|null) => {
     try {
-      const response = await this.apiClient.get<Array<MonthStats>>(`${this.API_STATS}/${year}`);
+      const response = await this.apiClient.get<Array<MonthStats>>(`${this.API_STATS}/months`, {
+        params: {
+          year: year
+        }
+      });
       console.log("called stats months")
       console.log(response)
       return response.data;

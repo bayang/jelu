@@ -5,7 +5,7 @@ import io.github.bayang.jelu.utils.centsToDouble
 data class YearStatsDto(
     val dropped: Int = 0,
     val finished: Int = 0,
-    val year: Int,
+    val year: Int?,
     val pageCount: Int = 0,
     val price: Double = 0.0,
 )
@@ -13,7 +13,7 @@ data class YearStatsDto(
 data class MonthStatsDto(
     val dropped: Int = 0,
     val finished: Int = 0,
-    val year: Int,
+    val year: Int?,
     val month: Int,
     val pageCount: Int = 0,
     val price: Double = 0.0,
@@ -30,7 +30,7 @@ data class TotalsStatsDto(
 data class YearStatsCentsDto(
     val dropped: Int = 0,
     val finished: Int = 0,
-    val year: Int,
+    val year: Int?,
     val pageCount: Int = 0,
     val priceInCents: Long = 0,
 ) {
@@ -47,7 +47,7 @@ data class YearStatsCentsDto(
 data class MonthStatsCentsDto(
     val dropped: Int = 0,
     val finished: Int = 0,
-    val year: Int,
+    val year: Int?,
     val month: Int,
     val pageCount: Int = 0,
     val priceInCents: Long = 0,

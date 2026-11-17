@@ -214,7 +214,18 @@ class CsvExportService(
         userId: UUID,
         eventType: ReadingEventType,
     ): String {
-        val reads = readingEventService.findAll(listOf(eventType), userId, userbook.book.id, null, null, null, null, Pageable.ofSize(100))
+        val reads =
+            readingEventService.findAll(
+                listOf(eventType),
+                userId,
+                userbook.book.id,
+                null,
+                null,
+                null,
+                null,
+                false,
+                Pageable.ofSize(100),
+            )
         if (!reads.isEmpty) {
             return reads.content
                 .stream()

@@ -62,10 +62,11 @@ class ReadingEventsController(
         @RequestParam(name = "endedBefore", required = false)
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         endedBefore: LocalDate?,
+        @RequestParam(name = "withoutDate", required = false, defaultValue = "false") withoutDate: Boolean,
         @PageableDefault(page = 0, size = 20, direction = Sort.Direction.DESC, sort = ["modificationDate"]) @ParameterObject pageable:
             Pageable,
     ): Page<ReadingEventDto> =
-        repository.findAll(eventTypes, userId, bookId, startedAfter, startedBefore, endedAfter, endedBefore, pageable)
+        repository.findAll(eventTypes, userId, bookId, startedAfter, startedBefore, endedAfter, endedBefore, withoutDate, pageable)
 
     @GetMapping(path = ["/reading-events/me"])
     fun myReadingEvents(
@@ -83,6 +84,7 @@ class ReadingEventsController(
         @RequestParam(name = "endedBefore", required = false)
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         endedBefore: LocalDate?,
+        @RequestParam(name = "withoutDate", required = false, defaultValue = "false") withoutDate: Boolean,
         @PageableDefault(page = 0, size = 20, direction = Sort.Direction.DESC, sort = ["modificationDate"]) @ParameterObject pageable:
             Pageable,
         principal: Authentication,
@@ -96,6 +98,7 @@ class ReadingEventsController(
             startedBefore,
             endedAfter,
             endedBefore,
+            withoutDate,
             pageable,
         )
     }
@@ -135,8 +138,8 @@ class ReadingEventsController(
         var events: Page<ReadingEventStatsDto>
         var currentPage = 0
         val pageSize = 200
-        val yearStats = mutableMapOf<Int, YearStatsCentsDto>()
-        val pricesAlreadyAdded = mutableMapOf<Int, MutableSet<UUID>>()
+        val yearStats = mutableMapOf<Int?, YearStatsCentsDto>()
+        val pricesAlreadyAdded = mutableMapOf<Int?, MutableSet<UUID>>()
         do {
             events =
                 repository.findAllForStats(
@@ -147,11 +150,12 @@ class ReadingEventsController(
                     null,
                     null,
                     null,
+                    withoutDate = false,
                     PageRequest.of(currentPage, pageSize, Sort.by("endDate, asc")),
                 )
             currentPage++
             events.forEach {
-                val year = it.endDate!!.year
+                val year = it.endDate?.year
                 if (yearStats.containsKey(year)) {
                     if (it.eventType == ReadingEventType.DROPPED) {
                         yearStats[year] = yearStats[year]!!.copy(dropped = yearStats[year]!!.dropped + 1)
@@ -190,9 +194,9 @@ class ReadingEventsController(
         return ResponseEntity.ok(yearStats.values.map { it.toYearStatsDto() }.sortedBy { it.year })
     }
 
-    @GetMapping(path = ["/stats/{year}"])
+    @GetMapping(path = ["/stats/months"])
     fun statsForYear(
-        @PathVariable("year") year: Int,
+        @RequestParam(name = "year", required = true) year: Int?,
         principal: Authentication,
     ): ResponseEntity<List<MonthStatsDto>> {
         var events: Page<ReadingEventStatsDto>
@@ -200,6 +204,13 @@ class ReadingEventsController(
         val pageSize = 200
         val monthStats = mutableMapOf<Int, MonthStatsCentsDto>()
         val pricesAlreadyAdded = mutableMapOf<Int, MutableSet<UUID>>()
+        var low: LocalDate? = null
+        var high: LocalDate? = null
+        if (year != null) {
+            low = LocalDate.ofYearDay(year, 1)
+            high = LocalDate.ofYearDay(year + 1, 1)
+        }
+        val yearKey: Int = year ?: -1
         do {
             events =
                 repository.findAllForStats(
@@ -208,24 +219,25 @@ class ReadingEventsController(
                     null,
                     null,
                     null,
-                    null,
-                    null,
+                    low,
+                    high,
+                    year == null,
                     PageRequest.of(currentPage, pageSize),
                 )
             currentPage++
             // FIXME use date filtering in repository method now
-            events.filter { it.endDate != null && it.endDate.year == year }.forEach {
-                val month = it.endDate!!.monthValue
+            events.forEach {
+                val month = it.endDate?.monthValue ?: -1
                 if (monthStats.containsKey(month)) {
                     if (it.eventType == ReadingEventType.DROPPED) {
                         monthStats[month] = monthStats[month]!!.copy(dropped = monthStats[month]!!.dropped + 1)
                     } else if (it.eventType == ReadingEventType.FINISHED) {
                         var price: Long = 0
-                        if (!pricesAlreadyAdded.containsKey(year)) {
-                            pricesAlreadyAdded[year] = mutableSetOf()
+                        if (!pricesAlreadyAdded.containsKey(yearKey)) {
+                            pricesAlreadyAdded[yearKey] = mutableSetOf()
                         }
-                        if (it.userBook.id != null && !pricesAlreadyAdded[year]!!.contains(it.userBook.id)) {
-                            pricesAlreadyAdded[year]!!.add(it.userBook.id)
+                        if (it.userBook.id != null && !pricesAlreadyAdded[yearKey]!!.contains(it.userBook.id)) {
+                            pricesAlreadyAdded[yearKey]!!.add(it.userBook.id)
                             price = it.priceInCents ?: 0
                         }
                         monthStats[month] =
@@ -242,7 +254,7 @@ class ReadingEventsController(
                         monthStats[month] = MonthStatsCentsDto(year = year, dropped = 1, month = month)
                     } else if (it.eventType == ReadingEventType.FINISHED) {
                         val price = it.priceInCents ?: 0
-                        pricesAlreadyAdded[year] = mutableSetOf(it.userBook.id!!)
+                        pricesAlreadyAdded[yearKey] = mutableSetOf(it.userBook.id!!)
                         monthStats[month] =
                             MonthStatsCentsDto(
                                 year = year,
@@ -260,7 +272,7 @@ class ReadingEventsController(
 
     @ApiResponse(description = "Return a list of years for which there are reading events")
     @GetMapping(path = ["/stats/years"])
-    fun years(principal: Authentication): ResponseEntity<List<Int>> {
+    fun years(principal: Authentication): ResponseEntity<List<Int?>> {
         val years =
             repository.findYears(
                 listOf(ReadingEventType.FINISHED, ReadingEventType.DROPPED),
@@ -268,7 +280,7 @@ class ReadingEventsController(
                 null,
             )
         return if (years != null && years.isNotEmpty()) {
-            ResponseEntity.ok(years.sorted())
+            ResponseEntity.ok(years.sortedBy { it -> it ?: Int.MAX_VALUE })
         } else {
             ResponseEntity.ok(emptyList())
         }

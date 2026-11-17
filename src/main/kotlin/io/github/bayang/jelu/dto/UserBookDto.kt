@@ -103,7 +103,6 @@ data class CreateUserBookDto(
 )
 
 data class UserBookUpdateDto(
-    val lastReadingEvent: ReadingEventType?,
     val personalNotes: String?,
     val owned: Boolean?,
     val book: BookCreateDto?,

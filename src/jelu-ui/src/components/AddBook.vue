@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { Author } from "../model/Author";
 import { Wrapper } from "../model/autocomplete-wrapper";
-import { UserBook } from "../model/Book";
+import { UserBook, UserBookCreate } from "../model/Book";
 import { Path } from "../model/DirectoryListing";
 import { Metadata } from "../model/Metadata";
 import { SeriesOrder } from "../model/Series";
@@ -155,28 +155,29 @@ const importBook = async () => {
     if (!saveBook) {
       return
     }
-    const userBook: UserBook = fillBook(form, publishedDate.value)
+    const userBook: UserBookCreate = fillBook(form, publishedDate.value)
     authors.value.forEach((a) => {
-        userBook.book.authors?.push(a)
+        userBook.book?.authors?.push(a)
     });
-    tags.value.forEach((t) => userBook.book.tags?.push(t));
-    translators.value.forEach((tr) => userBook.book.translators?.push(tr));
-    narrators.value.forEach((n) => userBook.book.narrators?.push(n))
+    tags.value.forEach((t) => userBook.book?.tags?.push(t));
+    translators.value.forEach((tr) => userBook.book?.translators?.push(tr));
+    narrators.value.forEach((n) => userBook.book?.narrators?.push(n))
     seriesCopy.value.forEach((s) => {
       if (s.name.trim().length > 0) {
-        userBook.book.series?.push(s)
+        userBook.book?.series?.push(s)
       }
     })
-    if (StringUtils.isNotBlank(imageUrl.value)) {
+    if (StringUtils.isNotBlank(imageUrl.value) && userBook.book != null) {
       userBook.book.image = imageUrl.value;
     }
-    else if (imagePath.value != null && StringUtils.isNotBlank(imagePath.value)) {
+    else if (imagePath.value != null && StringUtils.isNotBlank(imagePath.value) && userBook.book != null) {
       userBook.book.image = imagePath.value
     }
     else if (!deleteImage.value
       && metadata.value != null
       && metadata.value?.image != null
-      && StringUtils.isNotBlank(metadata.value.image)) {
+      && StringUtils.isNotBlank(metadata.value.image)
+      && userBook.book != null) {
       userBook.book.image = metadata.value.image
     }
     if (eventType.value !== null && eventType.value !== "NONE" && eventDate.value != null) {
@@ -213,8 +214,8 @@ const importBook = async () => {
   }
 };
 
-const fillBook = (formdata: any, publishedDate: Date | null): UserBook => {
-  const userBook: UserBook = {
+const fillBook = (formdata: any, publishedDate: Date | null): UserBookCreate => {
+  const userBook: UserBookCreate = {
     book: {
       title: formdata.title,
       isbn10: formdata.isbn10,
