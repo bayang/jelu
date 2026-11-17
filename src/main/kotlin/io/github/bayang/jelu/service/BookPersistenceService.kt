@@ -103,8 +103,9 @@ class BookPersistenceService(
         book: UserBookUpdateDto,
         file: MultipartFile?,
         stagedCover: String?,
+        user: UserDto,
     ): UserBookLightDto {
-        val updated: UserBook = bookRepository.update(userBookId, book)
+        val updated: UserBook = bookRepository.update(userBookId, book, user)
         val previousImage: String? = updated.book.image
         var backup: File? = null
         var skipSave = false

@@ -66,7 +66,7 @@ class ReadingEventServiceTest(
         }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30))
-            .forEach { bookService.deleteUserBookById(it.id!!) }
+            .forEach { bookService.deleteUserBookById(it.id!!, user()) }
         bookService.findAllAuthors(null, pageable = Pageable.ofSize(30)).forEach {
             bookService.deleteAuthorById(it.id!!)
         }
@@ -115,7 +115,7 @@ class ReadingEventServiceTest(
                 currentPageNumber = null,
                 price = null,
             )
-        val updated = bookService.update(saved.id!!, updater, null)
+        val updated = bookService.update(saved.id!!, updater, user())
         Assertions.assertEquals(createBook.title, updated.book.title)
         Assertions.assertEquals(createBook.isbn10, updated.book.isbn10)
         Assertions.assertEquals(createBook.isbn13?.trim(), updated.book.isbn13)
@@ -182,7 +182,7 @@ class ReadingEventServiceTest(
                 currentPageNumber = null,
                 price = null,
             )
-        val updated = bookService.update(saved.id!!, updater, null)
+        val updated = bookService.update(saved.id!!, updater, null, user())
         Assertions.assertEquals(createBook.title, updated.book.title)
         Assertions.assertEquals(createBook.isbn10, updated.book.isbn10)
         Assertions.assertEquals(createBook.isbn13?.trim(), updated.book.isbn13)

@@ -21,6 +21,7 @@ import io.github.bayang.jelu.dto.UserBookLightDto
 import io.github.bayang.jelu.dto.UserBookUpdateDto
 import io.github.bayang.jelu.dto.UserBookWithoutEventsAndUserDto
 import io.github.bayang.jelu.dto.assertIsJeluUser
+import io.github.bayang.jelu.errors.JeluAuthenticationException
 import io.github.bayang.jelu.service.BookService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -96,9 +97,14 @@ class BooksController(
     @DeleteMapping(path = ["/userbooks/{id}"])
     fun deleteUserbookById(
         @PathVariable("id") userbookId: UUID,
+        principal: Authentication,
     ): ResponseEntity<Unit> {
-        repository.deleteUserBookById(userbookId)
-        return ResponseEntity.noContent().build()
+        if (principal.principal is JeluUser) {
+            val user = (principal.principal as JeluUser).user
+            repository.deleteUserBookById(userbookId, user)
+            return ResponseEntity.noContent().build()
+        }
+        throw JeluAuthenticationException("forbidden")
     }
 
     @ApiResponse(responseCode = "204", description = "Deleted the book")
@@ -394,20 +400,23 @@ class BooksController(
         @RequestBody
         @Valid
         book: UserBookUpdateDto,
-    ): UserBookLightDto = repository.update(userBookId, book)
+        principal: Authentication,
+    ): UserBookLightDto = repository.update(userBookId, book, (principal.principal as JeluUser).user)
 
     @PutMapping(path = ["/userbooks/{id}"], consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun updateUserBook(
         @PathVariable("id") userBookId: UUID,
         @RequestPart("book") @Valid book: UserBookUpdateDto,
         @RequestPart("file", required = false) file: MultipartFile?,
-    ): UserBookLightDto = repository.update(userBookId, book, file)
+        principal: Authentication,
+    ): UserBookLightDto = repository.update(userBookId, book, file, (principal.principal as JeluUser).user)
 
     @PutMapping(path = ["/userbooks"], consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun bulkUpdateUserBooks(
         @RequestBody @Valid
         bulkUpdateDto: UserBookBulkUpdateDto,
-    ): Int = repository.bulkEditUserbooks(bulkUpdateDto)
+        principal: Authentication,
+    ): Int = repository.bulkEditUserbooks(bulkUpdateDto, (principal.principal as JeluUser).user)
 
     @PutMapping(path = ["/series/{id}"], consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun updateSeries(
