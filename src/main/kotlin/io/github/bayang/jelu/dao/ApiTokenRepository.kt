@@ -62,7 +62,7 @@ class ApiTokenRepository {
         val token = ApiToken.findById(id) ?: return null
         updateDto.name?.let { token.name = it }
         updateDto.scopes?.let { token.scopes = it.joinToString(",") }
-        updateDto.isActive?.let { token.isActive = it }
+        updateDto.active?.let { token.isActive = it }
         return token
     }
 

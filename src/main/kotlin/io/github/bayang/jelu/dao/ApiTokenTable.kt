@@ -46,6 +46,6 @@ class ApiToken(
             lastUsedAt = this.lastUsedAt,
             usageCount = this.usageCount,
             expiresAt = this.expiresAt,
-            isActive = this.isActive,
+            active = this.isActive,
         )
 }

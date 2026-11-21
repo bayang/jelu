@@ -18,7 +18,7 @@ data class ApiTokenDto(
     val lastUsedAt: Instant?,
     val usageCount: Long,
     val expiresAt: Instant?,
-    val isActive: Boolean,
+    val active: Boolean,
 )
 
 /**
@@ -40,7 +40,7 @@ data class UpdateApiTokenDto(
     @field:Size(max = 100, message = "Token name must be at most 100 characters")
     val name: String? = null,
     val scopes: List<String>? = null,
-    val isActive: Boolean? = null,
+    val active: Boolean? = null,
 )
 
 /**
@@ -84,7 +84,7 @@ data class AdminApiTokenDto(
     val lastUsedAt: Instant?,
     val usageCount: Long,
     val expiresAt: Instant?,
-    val isActive: Boolean,
+    val active: Boolean,
 )
 
 /**

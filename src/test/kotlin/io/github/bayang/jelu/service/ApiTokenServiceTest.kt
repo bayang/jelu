@@ -98,7 +98,7 @@ class ApiTokenServiceTest(
         Assertions.assertEquals(testUser.id, createdResult.token.userId)
         Assertions.assertTrue(createdResult.token.scopes.contains(TokenScope.BOOKS_READ.scopeName))
         Assertions.assertTrue(createdResult.token.scopes.contains(TokenScope.BOOKS_WRITE.scopeName))
-        Assertions.assertTrue(createdResult.token.isActive)
+        Assertions.assertTrue(createdResult.token.active)
         Assertions.assertEquals(0, createdResult.token.usageCount)
         Assertions.assertNull(createdResult.token.lastUsedAt)
 
@@ -181,7 +181,7 @@ class ApiTokenServiceTest(
             UpdateApiTokenDto(
                 name = "Updated Name",
                 scopes = listOf(TokenScope.BOOKS_READ.scopeName, TokenScope.BOOKS_WRITE.scopeName),
-                isActive = true,
+                active = true,
             )
 
         val updatedToken = apiTokenService.updateToken(createdResult.token.id, testUser.id!!, updateDto)
@@ -210,7 +210,7 @@ class ApiTokenServiceTest(
         Assertions.assertNotNull(apiTokenService.validateToken(rawToken))
 
         // Deactivate the token
-        val updateDto = UpdateApiTokenDto(isActive = false)
+        val updateDto = UpdateApiTokenDto(active = false)
         apiTokenService.updateToken(createdResult.token.id, testUser.id!!, updateDto)
 
         // Token should no longer be valid

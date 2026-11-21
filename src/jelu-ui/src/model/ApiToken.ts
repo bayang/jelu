@@ -7,7 +7,7 @@ export interface ApiToken {
     lastUsedAt?: string,
     usageCount: number,
     expiresAt?: string,
-    isActive: boolean
+    active: boolean
 }
 
 export interface CreateApiToken {
@@ -19,7 +19,7 @@ export interface CreateApiToken {
 export interface UpdateApiToken {
     name?: string,
     scopes?: string[],
-    isActive?: boolean
+    active?: boolean
 }
 
 export interface ApiTokenCreated {
@@ -43,5 +43,5 @@ export interface AdminApiToken {
     lastUsedAt?: string,
     usageCount: number,
     expiresAt?: string,
-    isActive: boolean
+    active: boolean
 }
