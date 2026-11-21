@@ -10,6 +10,7 @@ import { ObjectUtils } from "../utils/ObjectUtils"
 import { ApiToken, TokenScope, CreateApiToken } from "../model/ApiToken"
 import dayjs from "dayjs"
 import useTypography from "../composables/typography"
+import { Pencil, Trash2, Plus, Share2, EllipsisVertical, BookSearch, SquarePercent, Bookmark, ClipboardCopy, Play, Pause, Calendar, ChartLine, ClipboardClock, AlertTriangle  } from '@lucide/vue';
 
 const { t } = useI18n({
   inheritLocale: true,
@@ -119,9 +120,9 @@ async function revokeToken(token: ApiToken) {
 
 async function toggleTokenActive(token: ApiToken) {
   try {
-    await dataService.updateApiToken(token.id, { isActive: !token.isActive })
+    await dataService.updateApiToken(token.id, { active: !token.active })
     await loadTokens()
-    ObjectUtils.toast(oruga, "success", token.isActive ? t('api_tokens.deactivated') : t('api_tokens.activated'), 4000)
+    ObjectUtils.toast(oruga, "success", token.active ? t('api_tokens.deactivated') : t('api_tokens.activated'), 4000)
   } catch (err: any) {
     console.log('error updating token', err)
     ObjectUtils.toast(oruga, "danger", t('api_tokens.update_error'), 4000)
@@ -191,7 +192,7 @@ const { typographyClasses } = useTypography()
       class="btn btn-primary mb-6"
       @click="showCreateModal = true"
     >
-      <i class="bx bx-plus mr-2" />
+      <Plus :size="21" class="mr-2" />
       {{ t('api_tokens.create') }}
     </button>
 
@@ -217,7 +218,7 @@ const { typographyClasses } = useTypography()
                 <h3 class="card-title">
                   {{ token.name }}
                   <span
-                    v-if="!token.isActive"
+                    v-if="!token.active"
                     class="badge badge-warning ml-2"
                   >
                     {{ t('api_tokens.inactive') }}
@@ -236,36 +237,37 @@ const { typographyClasses } = useTypography()
               <div class="flex gap-2">
                 <button
                   class="btn btn-sm btn-ghost"
-                  :title="token.isActive ? t('api_tokens.deactivate') : t('api_tokens.activate')"
+                  :title="token.active ? t('api_tokens.deactivate') : t('api_tokens.activate')"
                   @click="toggleTokenActive(token)"
                 >
-                  <i :class="token.isActive ? 'bx bx-pause' : 'bx bx-play'" />
+                  <Play v-if="token.active" :size="21" />
+                  <Pause v-else :size="21" />
                 </button>
                 <button
                   class="btn btn-sm btn-ghost btn-error"
                   :title="t('api_tokens.revoke')"
                   @click="revokeToken(token)"
                 >
-                  <i class="bx bx-trash" />
+                  <Trash2 :size="21" />
                 </button>
               </div>
             </div>
 
             <div class="flex flex-wrap gap-4 text-sm text-base-content/60 mt-2">
-              <span>
-                <i class="bx bx-calendar mr-1" />
+              <span class="flex items-center">
+                <Calendar :size="21" class="mr-1" />
                 {{ t('api_tokens.created_at') }}: {{ formatDate(token.createdAt) }}
               </span>
-              <span>
-                <i class="bx bx-time mr-1" />
+              <span class="flex items-center">
+                <ClipboardClock :size="21" class="mr-1" />
                 {{ t('api_tokens.last_used') }}: {{ formatDate(token.lastUsedAt) }}
               </span>
-              <span>
-                <i class="bx bx-bar-chart mr-1" />
+              <span class="flex items-center">
+                <ChartLine :size="21" class="mr-1" />
                 {{ t('api_tokens.usage_count') }}: {{ token.usageCount }}
               </span>
-              <span v-if="token.expiresAt">
-                <i class="bx bx-calendar-x mr-1" />
+              <span v-if="token.expiresAt" class="flex items-center">
+                <Calendar :size="21" class="mr-1" />
                 {{ t('api_tokens.expires_at') }}: {{ formatDate(token.expiresAt) }}
               </span>
             </div>
@@ -367,7 +369,7 @@ const { typographyClasses } = useTypography()
         </h3>
 
         <div class="alert alert-warning mb-4">
-          <i class="bx bx-error-circle" />
+          <AlertTriangle :size="21" />
           <span>{{ t('api_tokens.copy_warning') }}</span>
         </div>
 
@@ -383,7 +385,7 @@ const { typographyClasses } = useTypography()
               readonly
             >
             <button class="btn btn-primary" @click="copyToken">
-              <i class="bx bx-copy" />
+              <ClipboardCopy :size="21" />
             </button>
           </div>
         </div>
