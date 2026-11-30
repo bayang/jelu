@@ -6,6 +6,7 @@ import io.github.bayang.jelu.dto.CreateUserDto
 import io.github.bayang.jelu.dto.JeluUser
 import io.github.bayang.jelu.dto.LoginHistoryInfoDto
 import io.github.bayang.jelu.dto.ROLE_ADMIN
+import io.github.bayang.jelu.dto.ROLE_INITIAL_SETUP
 import io.github.bayang.jelu.dto.UpdateUserDto
 import io.github.bayang.jelu.dto.UserDto
 import io.github.bayang.jelu.errors.JeluAuthenticationException
@@ -15,6 +16,7 @@ import io.github.bayang.jelu.utils.stringFormat
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpSession
 import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
@@ -159,7 +161,22 @@ class UsersController(
     fun saveUser(
         @RequestBody @Valid
         user: CreateUserDto,
-    ): UserDto = repository.save(user)
+        principal: Authentication,
+        request: HttpServletRequest,
+    ): UserDto {
+        val setupLogin = principal.authorities.any { it.authority == ROLE_INITIAL_SETUP }
+        // The setup login exists only to create the first user. Its session outlives the setup
+        // (the browser that created the admin keeps it for the session duration), so refuse it
+        // once a user exists, and end it as soon as it has done its job.
+        if (setupLogin && !repository.isInitialSetup()) {
+            throw JeluAuthenticationException("Initial setup is already done")
+        }
+        val created = repository.save(user)
+        if (setupLogin) {
+            request.getSession(false)?.invalidate()
+        }
+        return created
+    }
 
     @GetMapping(path = ["/users/history"])
     fun getUserHistory(principal: Authentication): MutableList<LoginHistoryInfoDto> {
