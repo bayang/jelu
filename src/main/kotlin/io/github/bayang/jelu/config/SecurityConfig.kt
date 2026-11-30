@@ -23,6 +23,9 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource
+import org.springframework.security.web.context.DelegatingSecurityContextRepository
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository
 
 @Configuration
 @EnableWebSecurity
@@ -43,7 +46,16 @@ class SecurityConfig(
     @Bean
     @Throws(Exception::class)
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain? {
+        // One repository for every filter: a context kept only for the request (API tokens) is
+        // then seen by session management, which otherwise stores it in a new session, and a
+        // login (basic auth) replaces the context of an existing session instead of leaving it.
+        val securityContextRepository =
+            DelegatingSecurityContextRepository(
+                RequestAttributeSecurityContextRepository(),
+                HttpSessionSecurityContextRepository(),
+            )
         http
+            .securityContext { it.securityContextRepository(securityContextRepository) }
             .cors { }
             .csrf { it.disable() }
             .logout {
@@ -102,6 +114,7 @@ class SecurityConfig(
                 it.requestMatchers(HttpMethod.GET, "/exports/**").hasAnyRole("USER")
             }.httpBasic {
                 it.authenticationDetailsSource(userAgentWebAuthenticationDetailsSource)
+                it.securityContextRepository(securityContextRepository)
             }.sessionManagement {
                 it.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
             }
