@@ -7,7 +7,6 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import ScanModal from "./components/ScanModal.vue";
-import UserShelvesModal from './components/UserShelvesModal.vue';
 import dataService from "./services/DataService";
 import { key } from './store';
 import { StringUtils } from './utils/StringUtils';
@@ -154,17 +153,6 @@ function toggleScanModal() {
       }
     },
       onClose: scanModalClosed
-    });
-}
-
-function toggleShelvesModal() {
-  oruga.modal.open({
-      component: UserShelvesModal,
-      trapFocus: true,
-      active: true,
-      canCancel: ['x', 'button', 'outside'],
-      scroll: 'keep',
-      onClose: scanModalClosed,
     });
 }
 
@@ -376,15 +364,16 @@ function scanModalClosed() {
                   </template>
                 </menu-bar-item>
               </li>
-              <li v-if="isLogged">
-                <button
-                  class="tooltip tooltip-right"
-                  :data-tip="t('settings.shelves')"
-                  @click="toggleShelvesModal"
+              <li>
+                <menu-bar-item
+                  :is-logged="isLogged"
+                  :name="t('settings.shelves')"
+                  destination="shelves"
                 >
-                  <LibraryBig />
-                  <span class="font-sans text-base capitalize is-drawer-close:hidden">{{ t("settings.shelves") }}</span>
-                </button>
+                  <template #icon>
+                    <LibraryBig />
+                  </template>
+                </menu-bar-item>
               </li>
             </div>
             <div>

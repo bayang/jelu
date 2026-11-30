@@ -9,7 +9,7 @@ useTitle('Jelu | User page')
 </script>
 
 <template>
-  <div>
+  <div class="flex justify-center">
     <user-shelves-list
       class="mx-4"
       :allow-delete="true"
