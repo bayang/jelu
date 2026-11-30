@@ -1,5 +1,6 @@
 package io.github.bayang.jelu.dto
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import io.github.bayang.jelu.security.TokenScope
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -18,6 +19,7 @@ data class ApiTokenDto(
     val lastUsedAt: Instant?,
     val usageCount: Long,
     val expiresAt: Instant?,
+    @get:JsonProperty("isActive")
     val isActive: Boolean,
 )
 
@@ -84,6 +86,7 @@ data class AdminApiTokenDto(
     val lastUsedAt: Instant?,
     val usageCount: Long,
     val expiresAt: Instant?,
+    @get:JsonProperty("isActive")
     val isActive: Boolean,
 )
 
