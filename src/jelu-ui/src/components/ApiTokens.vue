@@ -10,6 +10,7 @@ import { ObjectUtils } from "../utils/ObjectUtils"
 import { ApiToken, TokenScope, CreateApiToken } from "../model/ApiToken"
 import dayjs from "dayjs"
 import useTypography from "../composables/typography"
+import { BarChart3, Calendar, CalendarX, CircleAlert, Clock, Copy, Pause, Play, Plus, Trash2 } from '@lucide/vue'
 
 const { t } = useI18n({
   inheritLocale: true,
@@ -191,7 +192,10 @@ const { typographyClasses } = useTypography()
       class="btn btn-primary mb-6"
       @click="showCreateModal = true"
     >
-      <i class="bx bx-plus mr-2" />
+      <Plus
+        :size="18"
+        class="mr-2"
+      />
       {{ t('api_tokens.create') }}
     </button>
 
@@ -239,33 +243,52 @@ const { typographyClasses } = useTypography()
                   :title="token.isActive ? t('api_tokens.deactivate') : t('api_tokens.activate')"
                   @click="toggleTokenActive(token)"
                 >
-                  <i :class="token.isActive ? 'bx bx-pause' : 'bx bx-play'" />
+                  <Pause
+                    v-if="token.isActive"
+                    :size="18"
+                  />
+                  <Play
+                    v-else
+                    :size="18"
+                  />
                 </button>
                 <button
                   class="btn btn-sm btn-ghost btn-error"
                   :title="t('api_tokens.revoke')"
                   @click="revokeToken(token)"
                 >
-                  <i class="bx bx-trash" />
+                  <Trash2 :size="18" />
                 </button>
               </div>
             </div>
 
             <div class="flex flex-wrap gap-4 text-sm text-base-content/60 mt-2">
               <span>
-                <i class="bx bx-calendar mr-1" />
+                <Calendar
+                  :size="14"
+                  class="mr-1 inline"
+                />
                 {{ t('api_tokens.created_at') }}: {{ formatDate(token.createdAt) }}
               </span>
               <span>
-                <i class="bx bx-time mr-1" />
+                <Clock
+                  :size="14"
+                  class="mr-1 inline"
+                />
                 {{ t('api_tokens.last_used') }}: {{ formatDate(token.lastUsedAt) }}
               </span>
               <span>
-                <i class="bx bx-bar-chart mr-1" />
+                <BarChart3
+                  :size="14"
+                  class="mr-1 inline"
+                />
                 {{ t('api_tokens.usage_count') }}: {{ token.usageCount }}
               </span>
               <span v-if="token.expiresAt">
-                <i class="bx bx-calendar-x mr-1" />
+                <CalendarX
+                  :size="14"
+                  class="mr-1 inline"
+                />
                 {{ t('api_tokens.expires_at') }}: {{ formatDate(token.expiresAt) }}
               </span>
             </div>
@@ -367,7 +390,7 @@ const { typographyClasses } = useTypography()
         </h3>
 
         <div class="alert alert-warning mb-4">
-          <i class="bx bx-error-circle" />
+          <CircleAlert :size="20" />
           <span>{{ t('api_tokens.copy_warning') }}</span>
         </div>
 
@@ -383,7 +406,7 @@ const { typographyClasses } = useTypography()
               readonly
             >
             <button class="btn btn-primary" @click="copyToken">
-              <i class="bx bx-copy" />
+              <Copy :size="18" />
             </button>
           </div>
         </div>
