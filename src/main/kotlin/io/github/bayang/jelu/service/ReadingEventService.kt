@@ -85,10 +85,14 @@ class ReadingEventService(
     fun updateReadingEvent(
         readingEventId: UUID,
         updateReadingEventDto: UpdateReadingEventDto,
-    ): ReadingEventDto = readingEventRepository.updateReadingEvent(readingEventId, updateReadingEventDto).toReadingEventDto()
+        user: UserDto,
+    ): ReadingEventDto = readingEventRepository.updateReadingEvent(readingEventId, updateReadingEventDto, user).toReadingEventDto()
 
     @Transactional
-    fun deleteReadingEventById(eventId: UUID) {
-        readingEventRepository.deleteReadingEventById(eventId)
+    fun deleteReadingEventById(
+        eventId: UUID,
+        user: UserDto,
+    ) {
+        readingEventRepository.deleteReadingEventById(eventId, user)
     }
 }

@@ -10,11 +10,13 @@ import io.github.bayang.jelu.dto.JeluUser
 import io.github.bayang.jelu.dto.UpdateReviewDto
 import io.github.bayang.jelu.dto.UserBookLightDto
 import io.github.bayang.jelu.dto.UserDto
+import io.github.bayang.jelu.errors.JeluAuthorizationException
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.data.domain.PageRequest
@@ -48,7 +50,10 @@ class ReviewServiceTest(
     fun teardDown() {
         reviewService
             .find(null, null, null, null, null, Pageable.ofSize(200))
-            .forEach { reviewDto -> reviewService.delete(reviewDto.id!!) }
+            .forEach { reviewDto -> reviewService.delete(reviewDto.id!!, user()) }
+        reviewService
+            .find(null, null, null, null, null, Pageable.ofSize(200))
+            .forEach { reviewDto -> reviewService.delete(reviewDto.id!!, user("testuser1")) }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30))
             .forEach { bookService.deleteUserBookById(it.id!!, user()) }
@@ -83,7 +88,7 @@ class ReviewServiceTest(
                 reviewDate = null,
                 visibility = null,
             )
-        val updated = reviewService.update(saved.id!!, update)
+        val updated = reviewService.update(saved.id!!, update, user())
         Assertions.assertEquals(update.rating, updated.rating)
         Assertions.assertEquals(update.text, updated.text)
         Assertions.assertEquals(createReviewDto.visibility, updated.visibility)
@@ -97,7 +102,7 @@ class ReviewServiceTest(
                 reviewText,
                 8.5,
                 Visibility.PUBLIC,
-                bookDto.id!!,
+                bookDto.id,
             )
         val saved1 =
             reviewService.save(
@@ -130,7 +135,10 @@ class ReviewServiceTest(
             )
         Assertions.assertEquals(1L, found.totalElements)
 
-        reviewService.delete(found.content[0].id!!)
+        assertThrows<JeluAuthorizationException> {
+            reviewService.delete(found.content[0].id!!, user("testuser1"))
+        }
+        reviewService.delete(found.content[0].id!!, user())
         found = reviewService.find(null, null, null, null, null, Pageable.ofSize(200))
         Assertions.assertEquals(1L, found.totalElements)
     }

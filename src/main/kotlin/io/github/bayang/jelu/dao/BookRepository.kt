@@ -70,6 +70,15 @@ import java.util.UUID
 private val logger = KotlinLogging.logger {}
 public val ONE_HUNDRED = BigDecimal(100)
 
+fun ownershipCheck(
+    user: UserDto,
+    id: UUID,
+) {
+    if (!user.admin && user.id != id) {
+        throw JeluAuthorizationException("not allowed")
+    }
+}
+
 fun parseSorts(
     sort: Sort,
     defaultSort: Pair<Expression<*>, SortOrder>,

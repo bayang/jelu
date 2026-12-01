@@ -68,8 +68,11 @@ class BookQuoteRepository {
     fun update(
         bookQuoteId: UUID,
         updateBookQuoteDto: UpdateBookQuoteDto,
-    ): BookQuote =
-        BookQuote[bookQuoteId].apply {
+        user: UserDto,
+    ): BookQuote {
+        val bq = BookQuote[bookQuoteId]
+        ownershipCheck(user, bq.user.id.value)
+        return bq.apply {
             this.modificationDate = nowInstant()
             if (updateBookQuoteDto.position != null) {
                 this.position = updateBookQuoteDto.position
@@ -81,8 +84,14 @@ class BookQuoteRepository {
                 this.visibility = updateBookQuoteDto.visibility
             }
         }
+    }
 
-    fun delete(bookQuoteId: UUID) {
-        BookQuote[bookQuoteId].delete()
+    fun delete(
+        bookQuoteId: UUID,
+        user: UserDto,
+    ) {
+        val bq = BookQuote[bookQuoteId]
+        ownershipCheck(user, bq.user.id.value)
+        bq.delete()
     }
 }

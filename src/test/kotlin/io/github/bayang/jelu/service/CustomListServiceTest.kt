@@ -95,7 +95,7 @@ class CustomListServiceTest(
                 creationDate = created.creationDate,
                 modificationDate = null,
             )
-        val updated = customListService.update(updateDto)
+        val updated = customListService.update(updateDto, user())
         Assertions.assertEquals(updateDto.name, updated.name)
         Assertions.assertEquals(updateDto.tags, updated.tags)
         Assertions.assertEquals(updateDto.public, updated.public)
@@ -116,7 +116,7 @@ class CustomListServiceTest(
         Assertions.assertEquals(updated.public, only.public)
         Assertions.assertEquals(updated.actionable, only.actionable)
 
-        customListService.delete(updated.id!!)
+        customListService.delete(updated.id, user())
         byUser = customListService.find(user().id!!, null, PageRequest.of(0, 20))
         Assertions.assertEquals(0, byUser.totalElements)
     }
@@ -175,7 +175,7 @@ class CustomListServiceTest(
         Assertions.assertEquals(1, entitiesIds?.size)
         entitiesIds = luceneHelper.searchEntitiesIds("tag:owned-physical", LuceneEntity.Book)
         Assertions.assertEquals(1, entitiesIds?.size)
-        books = customListService.findListBooks(created.id!!, PageRequest.of(20, 20), null)
+        books = customListService.findListBooks(created.id, PageRequest.of(20, 20), null)
         Assertions.assertEquals(1, books.totalElements)
 
         val createBook1 =
@@ -202,7 +202,7 @@ class CustomListServiceTest(
         val savedBook2 = bookService.save(createBook1, null)
         Assertions.assertEquals(1, savedBook2.tags?.size)
 
-        books = customListService.findListBooks(created.id!!, PageRequest.of(20, 20), null)
+        books = customListService.findListBooks(created.id, PageRequest.of(20, 20), null)
         Assertions.assertEquals(1, books.totalElements)
 
         val moreTags = mutableListOf<TagDto>()
@@ -233,7 +233,7 @@ class CustomListServiceTest(
         val savedBook3 = bookService.save(createBook2, null)
         Assertions.assertEquals(3, savedBook3.tags?.size)
 
-        books = customListService.findListBooks(created.id!!, PageRequest.of(20, 20), null)
+        books = customListService.findListBooks(created.id, PageRequest.of(20, 20), null)
         Assertions.assertEquals(2, books.totalElements)
     }
 

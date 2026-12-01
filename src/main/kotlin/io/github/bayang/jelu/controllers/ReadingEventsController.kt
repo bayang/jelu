@@ -121,15 +121,17 @@ class ReadingEventsController(
         @RequestBody
         @Valid
         readingEvent: UpdateReadingEventDto,
-    ): ReadingEventDto = repository.updateReadingEvent(readingEventId, readingEvent)
+        principal: Authentication,
+    ): ReadingEventDto = repository.updateReadingEvent(readingEventId, readingEvent, (principal.principal as JeluUser).user)
 
     @ApiResponse(responseCode = "204", description = "Deleted the reading event")
     @DeleteMapping(path = ["/reading-events/{id}"])
     fun deleteEventById(
         @PathVariable("id")
         eventId: UUID,
+        principal: Authentication,
     ): ResponseEntity<Unit> {
-        repository.deleteReadingEventById(eventId)
+        repository.deleteReadingEventById(eventId, (principal.principal as JeluUser).user)
         return ResponseEntity.noContent().build()
     }
 

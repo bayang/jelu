@@ -97,7 +97,7 @@ const remove = async () => {
   console.log("removing tags from books")
   console.log(tagsId)
   console.log(checkedCards.value)
-  dataService.removeBooksFromList({tags: tagsId, books: checkedCards.value})
+  dataService.removeBooksFromList({tags: tagsId, books: checkedCards.value, list: list.value.id})
   .then(res => {
     getList()
   })

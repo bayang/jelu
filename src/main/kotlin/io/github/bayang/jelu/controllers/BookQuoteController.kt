@@ -52,7 +52,8 @@ class BookQuoteController(
         @PathVariable("id") bookQuoteId: UUID,
         @RequestBody @Valid
         updateBookQuoteDto: UpdateBookQuoteDto,
-    ): BookQuoteDto = bookQuoteService.update(bookQuoteId, updateBookQuoteDto)
+        principal: Authentication,
+    ): BookQuoteDto = bookQuoteService.update(bookQuoteId, updateBookQuoteDto, (principal.principal as JeluUser).user)
 
     @GetMapping(path = ["/book-quotes/{id}"])
     fun getBookQuote(
@@ -70,8 +71,9 @@ class BookQuoteController(
     @DeleteMapping(path = ["/book-quotes/{id}"])
     fun deleteBookQuoteById(
         @PathVariable("id") bookQuoteId: UUID,
+        principal: Authentication,
     ): ResponseEntity<Unit> {
-        bookQuoteService.delete(bookQuoteId)
+        bookQuoteService.delete(bookQuoteId, (principal.principal as JeluUser).user)
         return ResponseEntity.noContent().build()
     }
 }

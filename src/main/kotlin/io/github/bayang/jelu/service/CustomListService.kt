@@ -4,6 +4,7 @@ import io.github.bayang.jelu.dao.CustomListRepository
 import io.github.bayang.jelu.dto.BookDto
 import io.github.bayang.jelu.dto.CustomListDto
 import io.github.bayang.jelu.dto.CustomListRemoveDto
+import io.github.bayang.jelu.dto.UserDto
 import io.github.bayang.jelu.errors.JeluAuthenticationException
 import io.github.bayang.jelu.search.LuceneEntity
 import io.github.bayang.jelu.search.LuceneHelper
@@ -31,7 +32,10 @@ class CustomListService(
     ): CustomListDto = customListRepository.save(createListDto, userId).toCustomListDto()
 
     @Transactional
-    fun update(createListDto: CustomListDto): CustomListDto = customListRepository.update(createListDto).toCustomListDto()
+    fun update(
+        createListDto: CustomListDto,
+        user: UserDto,
+    ): CustomListDto = customListRepository.update(createListDto, user).toCustomListDto()
 
     @Transactional
     fun find(
@@ -41,8 +45,11 @@ class CustomListService(
     ): Page<CustomListDto> = customListRepository.find(user, name, pageable).map { it.toCustomListDto() }
 
     @Transactional
-    fun delete(listId: UUID) {
-        customListRepository.delete(listId)
+    fun delete(
+        listId: UUID,
+        user: UserDto,
+    ) {
+        customListRepository.delete(listId, user)
     }
 
     @Transactional
