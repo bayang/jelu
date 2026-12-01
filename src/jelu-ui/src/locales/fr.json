@@ -200,7 +200,7 @@
         "start_date": "date de début ",
         "end_date": "date de fin",
         "started": "commencé",
-        "no_date": "no date"
+        "no_date": "sans date"
     },
     "filtering": {
         "book_in_list": "Le livre est dans la liste de lecture",
