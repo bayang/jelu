@@ -41,8 +41,12 @@ class ReviewService(
     fun update(
         reviewId: UUID,
         updateReviewDto: UpdateReviewDto,
-    ): ReviewDto = reviewRepository.update(reviewId, updateReviewDto).toReviewDto()
+        user: UserDto,
+    ): ReviewDto = reviewRepository.update(reviewId, updateReviewDto, user).toReviewDto()
 
     @Transactional
-    fun delete(reviewId: UUID) = reviewRepository.delete(reviewId)
+    fun delete(
+        reviewId: UUID,
+        user: UserDto,
+    ) = reviewRepository.delete(reviewId, user)
 }

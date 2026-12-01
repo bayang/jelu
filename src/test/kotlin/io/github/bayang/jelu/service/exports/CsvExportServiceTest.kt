@@ -65,7 +65,7 @@ class CsvExportServiceTest(
             it.deleteRecursively()
         }
         readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content.forEach {
-            readingEventService.deleteReadingEventById(it.id!!)
+            readingEventService.deleteReadingEventById(it.id!!, user())
         }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30))

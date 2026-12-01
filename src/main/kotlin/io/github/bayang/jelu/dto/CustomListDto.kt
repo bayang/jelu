@@ -16,4 +16,5 @@ data class CustomListDto(
 data class CustomListRemoveDto(
     val books: List<String>,
     val tags: List<String>,
+    val list: String,
 )

@@ -92,8 +92,11 @@ class ReviewRepository {
     fun update(
         reviewId: UUID,
         updateReviewDto: UpdateReviewDto,
-    ): Review =
-        Review[reviewId].apply {
+        user: UserDto,
+    ): Review {
+        val rev = Review[reviewId]
+        ownershipCheck(user, rev.user.id.value)
+        return rev.apply {
             this.modificationDate = nowInstant()
             if (updateReviewDto.reviewDate != null) {
                 this.reviewDate = updateReviewDto.reviewDate
@@ -108,8 +111,14 @@ class ReviewRepository {
                 this.visibility = updateReviewDto.visibility
             }
         }
+    }
 
-    fun delete(reviewId: UUID) {
-        Review[reviewId].delete()
+    fun delete(
+        reviewId: UUID,
+        user: UserDto,
+    ) {
+        val rev = Review[reviewId]
+        ownershipCheck(user, rev.user.id.value)
+        rev.delete()
     }
 }

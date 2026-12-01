@@ -1,6 +1,7 @@
 package io.github.bayang.jelu.dao
 
 import io.github.bayang.jelu.dto.CustomListDto
+import io.github.bayang.jelu.dto.UserDto
 import io.github.bayang.jelu.errors.JeluValidationException
 import io.github.bayang.jelu.utils.nowInstant
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -38,10 +39,15 @@ class CustomListRepository {
         }
     }
 
-    fun update(createCustomListDto: CustomListDto): CustomList {
+    fun update(
+        createCustomListDto: CustomListDto,
+        user: UserDto,
+    ): CustomList {
         val instant: Instant = nowInstant()
         if (createCustomListDto.id != null) {
-            return CustomList[createCustomListDto.id].apply {
+            val l = CustomList[createCustomListDto.id]
+            ownershipCheck(user, l.user.id.value)
+            return l.apply {
                 this.modificationDate = instant
                 this.name = createCustomListDto.name
                 this.tags = createCustomListDto.tags
@@ -111,7 +117,12 @@ class CustomListRepository {
 
     fun findById(listId: UUID): CustomList = CustomList[listId]
 
-    fun delete(listId: UUID) {
-        CustomList[listId].delete()
+    fun delete(
+        listId: UUID,
+        user: UserDto,
+    ) {
+        val l = CustomList[listId]
+        ownershipCheck(user, l.user.id.value)
+        l.delete()
     }
 }

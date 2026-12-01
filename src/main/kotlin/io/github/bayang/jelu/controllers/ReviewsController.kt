@@ -64,7 +64,8 @@ class ReviewsController(
         @PathVariable("id") reviewId: UUID,
         @RequestBody @Valid
         updateReviewDto: UpdateReviewDto,
-    ): ReviewDto = reviewService.update(reviewId, updateReviewDto)
+        principal: Authentication,
+    ): ReviewDto = reviewService.update(reviewId, updateReviewDto, (principal.principal as JeluUser).user)
 
     @GetMapping(path = ["/reviews/{id}"])
     fun getReview(
@@ -82,8 +83,9 @@ class ReviewsController(
     @DeleteMapping(path = ["/reviews/{id}"])
     fun deleteReviewById(
         @PathVariable("id") reviewId: UUID,
+        principal: Authentication,
     ): ResponseEntity<Unit> {
-        reviewService.delete(reviewId)
+        reviewService.delete(reviewId, (principal.principal as JeluUser).user)
         return ResponseEntity.noContent().build()
     }
 }

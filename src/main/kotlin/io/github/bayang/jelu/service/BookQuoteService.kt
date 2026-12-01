@@ -37,8 +37,12 @@ class BookQuoteService(
     fun update(
         bookQuoteId: UUID,
         updateBookQuoteDto: UpdateBookQuoteDto,
-    ): BookQuoteDto = bookQuoteRepository.update(bookQuoteId, updateBookQuoteDto).toBookQuoteDto()
+        user: UserDto,
+    ): BookQuoteDto = bookQuoteRepository.update(bookQuoteId, updateBookQuoteDto, user).toBookQuoteDto()
 
     @Transactional
-    fun delete(bookQuoteId: UUID) = bookQuoteRepository.delete(bookQuoteId)
+    fun delete(
+        bookQuoteId: UUID,
+        user: UserDto,
+    ) = bookQuoteRepository.delete(bookQuoteId, user)
 }

@@ -8,11 +8,13 @@ import io.github.bayang.jelu.dto.CreateUserDto
 import io.github.bayang.jelu.dto.JeluUser
 import io.github.bayang.jelu.dto.UpdateBookQuoteDto
 import io.github.bayang.jelu.dto.UserDto
+import io.github.bayang.jelu.errors.JeluAuthorizationException
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.data.domain.Pageable
@@ -41,7 +43,10 @@ class BookQuoteServiceTest(
     fun teardDown() {
         bookQuoteService
             .find(null, null, null, Pageable.ofSize(200))
-            .forEach { quoteDto -> bookQuoteService.delete(quoteDto.id!!) }
+            .forEach { quoteDto -> bookQuoteService.delete(quoteDto.id!!, user()) }
+        bookQuoteService
+            .find(null, null, null, Pageable.ofSize(200))
+            .forEach { quoteDto -> bookQuoteService.delete(quoteDto.id!!, user("testuser1")) }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30))
             .forEach { bookService.deleteUserBookById(it.id!!, user()) }
@@ -72,14 +77,17 @@ class BookQuoteServiceTest(
                 visibility = null,
                 position = "page 225",
             )
-        val updated = bookQuoteService.update(saved.id!!, update)
+        val updated = bookQuoteService.update(saved.id!!, update, user())
         Assertions.assertEquals(update.position, updated.position)
         Assertions.assertEquals(update.text, updated.text)
         Assertions.assertEquals(createBookQuoteDto.visibility, updated.visibility)
 
         var found = bookQuoteService.find(null, null, null, Pageable.ofSize(200))
         Assertions.assertEquals(1L, found.totalElements)
-        bookQuoteService.delete(found.content[0].id!!)
+        assertThrows<JeluAuthorizationException> {
+            bookQuoteService.delete(found.content[0].id!!, user("testuser1"))
+        }
+        bookQuoteService.delete(found.content[0].id!!, user())
         found = bookQuoteService.find(null, null, null, Pageable.ofSize(200))
         Assertions.assertEquals(0L, found.totalElements)
     }

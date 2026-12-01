@@ -287,8 +287,10 @@ class ReadingEventRepository {
     fun updateReadingEvent(
         readingEventId: UUID,
         updateReadingEventDto: UpdateReadingEventDto,
+        user: UserDto,
     ): ReadingEvent {
         val entity = ReadingEvent[readingEventId]
+        ownershipCheck(user, entity.userBook.user.id.value)
         if (updateReadingEventDto.startDate != null &&
             updateReadingEventDto.eventDate != null &&
             updateReadingEventDto.eventDate.isBefore(updateReadingEventDto.startDate)
@@ -334,8 +336,12 @@ class ReadingEventRepository {
         }
     }
 
-    fun deleteReadingEventById(eventId: UUID) {
+    fun deleteReadingEventById(
+        eventId: UUID,
+        user: UserDto,
+    ) {
         val entity: ReadingEvent = ReadingEvent[eventId]
+        ownershipCheck(user, entity.userBook.user.id.value)
         val userbook = entity.userBook
         if (entity.eventType == ReadingEventType.CURRENTLY_READING) {
             userbook.percentRead = 0

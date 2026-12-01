@@ -50,7 +50,7 @@ class CustomListsController(
         principal: Authentication,
     ): CustomListDto =
         if (customListDto.id != null) {
-            customListService.update(customListDto)
+            customListService.update(customListDto, (principal.principal as JeluUser).user)
         } else {
             customListService.save(customListDto, (principal.principal as JeluUser).user.id!!)
         }
@@ -59,7 +59,12 @@ class CustomListsController(
     fun removeBooksFromList(
         @RequestBody @Valid
         customListRemoveDto: CustomListRemoveDto,
+        principal: Authentication?,
     ): ResponseEntity<Unit> {
+        val list = customListService.findById(UUID.fromString(customListRemoveDto.list))
+        if (!list.public && principal == null) {
+            throw JeluAuthenticationException("Resource unauthorized")
+        }
         customListService.removeBooksFromList(customListRemoveDto)
         return ResponseEntity.noContent().build()
     }
@@ -87,8 +92,9 @@ class CustomListsController(
     @DeleteMapping(path = ["/custom-lists/{id}"])
     fun deleteListById(
         @PathVariable("id") listId: UUID,
+        principal: Authentication,
     ): ResponseEntity<Unit> {
-        customListService.delete(listId)
+        customListService.delete(listId, (principal.principal as JeluUser).user)
         return ResponseEntity.noContent().build()
     }
 }

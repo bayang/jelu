@@ -11,4 +11,5 @@ export interface CustomList {
 export interface CustomListRemoveDto{
     books: Array<string>,
     tags: Array<string>,
+    list: string,
 }

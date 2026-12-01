@@ -62,7 +62,7 @@ class ReadingEventServiceTest(
             it.deleteRecursively()
         }
         readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).content.forEach {
-            readingEventService.deleteReadingEventById(it.id!!)
+            readingEventService.deleteReadingEventById(it.id!!, user())
         }
         bookService
             .findUserBookByCriteria(user().id!!, null, null, null, null, null, Pageable.ofSize(30))
@@ -263,7 +263,7 @@ class ReadingEventServiceTest(
         )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
-        readingEventService.deleteReadingEventById(newEvent.id!!)
+        readingEventService.deleteReadingEventById(newEvent.id!!, user())
         Assertions.assertEquals(
             1,
             readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
@@ -368,7 +368,7 @@ class ReadingEventServiceTest(
         )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
-        readingEventService.deleteReadingEventById(newEvent.id!!)
+        readingEventService.deleteReadingEventById(newEvent.id!!, user())
         Assertions.assertEquals(
             1,
             readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
@@ -431,7 +431,7 @@ class ReadingEventServiceTest(
         )
         Assertions.assertEquals(0, File(jeluProperties.files.images).listFiles().size)
 
-        readingEventService.deleteReadingEventById(newEvent.id!!)
+        readingEventService.deleteReadingEventById(newEvent.id!!, user())
         Assertions.assertEquals(
             0,
             readingEventService.findAll(null, null, null, null, null, null, null, false, Pageable.ofSize(30)).totalElements,
@@ -596,6 +596,7 @@ class ReadingEventServiceTest(
                     nowDateTime().plus(40, ChronoUnit.DAYS),
                     null,
                 ),
+                user(),
             )
         Assertions.assertEquals(ReadingEventType.FINISHED, updated.eventType)
         Assertions.assertFalse(updated.creationDate?.isAfter(nowDateTime().plus(2, ChronoUnit.HOURS))!!)
@@ -668,6 +669,7 @@ class ReadingEventServiceTest(
                     nowDateTime().plus(40, ChronoUnit.DAYS),
                     nowDateTime().plus(41, ChronoUnit.DAYS),
                 ),
+                user(),
             )
         }
         userbook = bookService.findUserBookById(saved.id)
@@ -737,6 +739,7 @@ class ReadingEventServiceTest(
                     null,
                     nowDateTime().plus(41, ChronoUnit.DAYS),
                 ),
+                user(),
             )
         }
         userbook = bookService.findUserBookById(saved.id)
@@ -806,6 +809,7 @@ class ReadingEventServiceTest(
                     nowDateTime().plus(20, ChronoUnit.DAYS),
                     null,
                 ),
+                user(),
             )
         }
         userbook = bookService.findUserBookById(saved.id)
