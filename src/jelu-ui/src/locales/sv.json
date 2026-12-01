@@ -199,7 +199,8 @@
         "reading": "läser",
         "start_date": "startdatum",
         "end_date": "slutdatum",
-        "started": "påbörjad"
+        "started": "påbörjad",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Boken finns i listan Vill läsa",
