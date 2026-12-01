@@ -199,7 +199,8 @@
         "reading": "læser",
         "start_date": "startdato",
         "end_date": "slutdato",
-        "started": "started"
+        "started": "started",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Bogen er på læselisten",
