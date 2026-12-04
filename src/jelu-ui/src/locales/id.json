@@ -199,7 +199,8 @@
         "reading": "membaca",
         "start_date": "tanggal mulai",
         "end_date": "tanggal akhir",
-        "started": "started"
+        "started": "started",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Buku ada di daftar akan baca",

@@ -199,7 +199,8 @@
         "reading": "reading",
         "start_date": "start date",
         "end_date": "end date",
-        "started": "started"
+        "started": "started",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Book is in to-read list",

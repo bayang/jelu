@@ -199,7 +199,8 @@
         "reading": "čtu",
         "start_date": "počáteční datum",
         "end_date": "datum ukončení",
-        "started": "started"
+        "started": "started",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Kniha je v seznamu k přečtení",

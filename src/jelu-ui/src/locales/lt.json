@@ -199,7 +199,8 @@
         "reading": "skaitymas",
         "start_date": "pradžios data",
         "end_date": "pabaigos data",
-        "started": "started"
+        "started": "started",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Knyga įtraukta į skaitomų knygų sąrašą",

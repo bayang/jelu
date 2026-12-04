@@ -199,7 +199,8 @@
         "reading": "číta sa",
         "start_date": "dátum začiatku",
         "end_date": "dátum ukončenia",
-        "started": "začiatok čítania"
+        "started": "začiatok čítania",
+        "no_date": "žiadny dátum"
     },
     "filtering": {
         "book_in_list": "Kniha je v zozname na prečítanie",

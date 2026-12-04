@@ -199,7 +199,8 @@
         "reading": "okunuyor",
         "start_date": "başlangıç ​​tarihi",
         "end_date": "bitiş tarihi",
-        "started": "started"
+        "started": "started",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Kitap okunacaklar listesinde",

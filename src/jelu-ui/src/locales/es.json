@@ -199,7 +199,8 @@
         "reading": "leyendo",
         "start_date": "fecha de inicio",
         "end_date": "fecha de finalización",
-        "started": "comenzado"
+        "started": "comenzado",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "El libro está en la lista para leer",

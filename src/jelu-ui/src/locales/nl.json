@@ -199,7 +199,8 @@
         "reading": "aan het lezen",
         "start_date": "begindatum",
         "end_date": "einddatum",
-        "started": "gestart"
+        "started": "gestart",
+        "no_date": "no date"
     },
     "filtering": {
         "book_in_list": "Boek staat in te-lezen lijst",
