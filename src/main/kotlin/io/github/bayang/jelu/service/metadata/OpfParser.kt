@@ -11,12 +11,19 @@ import org.codehaus.staxmate.`in`.SMInputCursor
 import org.springframework.stereotype.Service
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
+import javax.xml.stream.XMLInputFactory
 
 private val logger = KotlinLogging.logger {}
 
 @Service
 class OpfParser {
-    val factory: SMInputFactory = SMInputFactory(WstxInputFactory())
+    val factory: SMInputFactory =
+        SMInputFactory(
+            WstxInputFactory().apply {
+                setProperty(XMLInputFactory.SUPPORT_DTD, false)
+                setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)
+            },
+        )
     private val validator: ISBNValidator = ISBNValidator.getInstance(false)
 
     fun parseOpf(input: String): MetadataDto {
