@@ -16,7 +16,8 @@ const props = defineProps<{
 
 <template>
   <div
-    class="jl-menu-item tooltip"
+    class="jl-menu-item"
+    :class="{ 'tooltip tooltip-right': !isOpened }"
     :data-tip="t(message)"
   >
     <router-link
