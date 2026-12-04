@@ -1,3 +1,10 @@
+### [0.90.3](https://github.com/bayang/jelu/compare/v0.90.2...v0.90.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* opf parser vulnerability ([eefaf76](https://github.com/bayang/jelu/commit/eefaf769485c78398ad57c036c54512045e35a83))
+
 ### [0.90.2](https://github.com/bayang/jelu/compare/v0.90.1...v0.90.2) (2026-12-04)
 
 
