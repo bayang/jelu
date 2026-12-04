@@ -8,19 +8,15 @@ const props = defineProps<{
 </script>
 
 <template>
-  <button
-    class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+  <router-link
+    v-if="isLogged"
+    class="is-drawer-close:tooltip is-drawer-close:tooltip-right font-sans text-base capitalize flex items-center gap-1"
     :data-tip="props.name"
+    :to="{ name: props.destination }"
   >
-    <router-link
-      v-if="isLogged"
-      class="font-sans text-base capitalize flex items-center gap-1"
-      :to="{ name: props.destination }"
-    >
-      <slot name="icon" />
-      <span class="is-drawer-close:hidden">{{ props.name }}</span>
-    </router-link>
-  </button>
+    <slot name="icon" />
+    <span class="is-drawer-close:hidden">{{ props.name }}</span>
+  </router-link>
 </template>
 
 <style lang="scss"></style>
