@@ -134,7 +134,7 @@
     "settings": {
         "pick_language": "Välj språk",
         "pick_theme": "Välj ett tema",
-        "theme_warning": "Default theme is 'dark/light'",
+        "theme_warning": "Standardtema är ”mörkt/ljust”",
         "profile": "Profil",
         "my_profile": "Min profil",
         "settings": "Inställningar",
@@ -200,7 +200,7 @@
         "start_date": "startdatum",
         "end_date": "slutdatum",
         "started": "påbörjad",
-        "no_date": "no date"
+        "no_date": "Inget datum"
     },
     "filtering": {
         "book_in_list": "Boken finns i listan Vill läsa",
@@ -387,7 +387,7 @@
         "description": "Insticksmodulerna anropas uppifrån och ned. Inaktiverade insticksmoduler används inte.",
         "default_priority": "standardprioritet",
         "note": "Ändringen är bara tillfällig. Om du vill ändra insticksmodulernas ordning permanent måste du redigera konfigurationen.",
-        "source_plugin": "Source plugin"
+        "source_plugin": "Källplugin"
     },
     "book_quotes": {
         "edit_quote": "Redigera bokcitat",
