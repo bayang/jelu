@@ -1,3 +1,10 @@
+### [0.90.1](https://github.com/bayang/jelu/compare/v0.90.0...v0.90.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* keep settings menu tooltips from being cut off ([#376](https://github.com/bayang/jelu/issues/376)) ([450ad06](https://github.com/bayang/jelu/commit/450ad06141506ecfe746fa3479e8a2688d41dab1))
+
 ## [0.90.0](https://github.com/bayang/jelu/compare/v0.89.0...v0.90.0) (2026-12-04)
 
 
