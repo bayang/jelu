@@ -1,3 +1,20 @@
+## [0.90.0](https://github.com/bayang/jelu/compare/v0.89.0...v0.90.0) (2026-12-04)
+
+
+### Features
+
+* allow reading events without dates [#323](https://github.com/bayang/jelu/issues/323) ([0c4880b](https://github.com/bayang/jelu/commit/0c4880b80c7a2c5809091f2b12bfb25808e101cf))
+
+
+### Bug Fixes
+
+* check userbook ownership [#369](https://github.com/bayang/jelu/issues/369) ([8f4ba01](https://github.com/bayang/jelu/commit/8f4ba016185eed7491b828cbd0d08aa5ea85064e))
+* make the whole main menu row clickable ([1342e6d](https://github.com/bayang/jelu/commit/1342e6de59911a423801508755ebbf849199cb35))
+* make the whole main menu row clickable [#374](https://github.com/bayang/jelu/issues/374) ([7876901](https://github.com/bayang/jelu/commit/78769012d6b4d0e9c74baed020f8e0ed6b423b43))
+* ownership on reviews, quotes and lists [#369](https://github.com/bayang/jelu/issues/369) ([b8ac339](https://github.com/bayang/jelu/commit/b8ac33998c59ac6a712c7d203ccd84e50a228319))
+* remove reviews endpoint from catch all matcher [#367](https://github.com/bayang/jelu/issues/367) ([2b82f9c](https://github.com/bayang/jelu/commit/2b82f9c2805c8d02172bc2c1f3273d1f7cb49a48))
+* tokens field and icons [#372](https://github.com/bayang/jelu/issues/372) [#371](https://github.com/bayang/jelu/issues/371) ([7517e10](https://github.com/bayang/jelu/commit/7517e101423098fd71121c2fd845676e1eee7916))
+
 ## [0.89.0](https://github.com/bayang/jelu/compare/v0.88.4...v0.89.0) (2026-12-01)
 
 
