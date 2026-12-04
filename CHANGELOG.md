@@ -1,3 +1,10 @@
+### [0.90.2](https://github.com/bayang/jelu/compare/v0.90.1...v0.90.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* make the offline/update toast readable in dark themes ([#373](https://github.com/bayang/jelu/issues/373)) ([58bb5d7](https://github.com/bayang/jelu/commit/58bb5d79b13f9aaa124bd74abf2c03bc8446e57a))
+
 ### [0.90.1](https://github.com/bayang/jelu/compare/v0.90.0...v0.90.1) (2026-12-04)
 
 
