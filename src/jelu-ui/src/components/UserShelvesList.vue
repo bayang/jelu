@@ -193,6 +193,20 @@ const { typographyClasses } = useTypography()
             </button>
           </div>
         </div>
+        <p
+          v-if="!getPageIsLoading && shelves.length === 0"
+          class="max-w-md my-2"
+        >
+          {{ props.allowCreate ? t('settings.shelves_empty_create') : t('settings.shelves_empty') }}
+          <router-link
+            v-if="!props.allowCreate"
+            class="link"
+            :to="{ name: 'profile-page' }"
+            @click="emit('close')"
+          >
+            {{ t('settings.profile') }}
+          </router-link>
+        </p>
         <o-pagination
           v-if="shelves.length > 0"
           :current="pageAsNumber"
