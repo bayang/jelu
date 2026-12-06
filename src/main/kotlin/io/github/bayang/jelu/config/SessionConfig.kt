@@ -27,7 +27,9 @@ import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.URL
 import java.time.Duration
+import java.util.Date
 
 const val UPDATE_SESSION_ATTRIBUTE_QUERY: String =
     "UPDATE %TABLE_NAME%_ATTRIBUTES\nSET ATTRIBUTE_BYTES = json(?)\nWHERE SESSION_PRIMARY_ID = ?\nAND ATTRIBUTE_NAME = ?\n"
@@ -90,6 +92,12 @@ class SessionConfig : BeanClassLoaderAware {
             BasicPolymorphicTypeValidator
                 .builder()
                 .allowIfSubType(JeluUser::class.java)
+                // An OIDC login keeps its claims as Spring decodes them: the issuer (iss) is a URL,
+                // nbf a Date, and numbers from the user info endpoint are Longs. The allowlist of
+                // SecurityJackson2Modules (used before Spring Boot 4) covered these; this one doesn't.
+                .allowIfSubType(URL::class.java)
+                .allowIfSubType(Date::class.java)
+                .allowIfSubType(java.lang.Long::class.java)
         // Register Spring Security Jackson Modules
         copy.addModules(SecurityJacksonModules.getModules(classLoader!!, builder))
         copy.addMixIn(UserAgentWebAuthenticationDetails::class.java, UserAgentWebAuthenticationDetailsMixin::class.java)
