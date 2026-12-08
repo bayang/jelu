@@ -1,3 +1,10 @@
+### [0.90.5](https://github.com/bayang/jelu/compare/v0.90.4...v0.90.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* stop API token and anonymous requests from creating sessions ([#379](https://github.com/bayang/jelu/issues/379)) ([426fd1c](https://github.com/bayang/jelu/commit/426fd1c1106bec91eadb1ed7056f46fda8bfc5e5))
+
 ### [0.90.4](https://github.com/bayang/jelu/compare/v0.90.3...v0.90.4) (2026-12-08)
 
 
