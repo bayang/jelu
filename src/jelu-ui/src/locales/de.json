@@ -1,7 +1,7 @@
 {
     "home": {
         "currently_reading": "Du liest gerade",
-        "recent_events": "Zuletzt gelesen",
+        "recent_events": "Letzte Lese-Ereignisse",
         "quotes": "Zitate",
         "not_reading": "Du liest gerade nichts"
     },
@@ -200,7 +200,7 @@
         "start_date": "Beginn",
         "end_date": "Ende",
         "started": "begonnen",
-        "no_date": "no date"
+        "no_date": "ohne Datum"
     },
     "filtering": {
         "book_in_list": "Buch ist in der Leseliste",
