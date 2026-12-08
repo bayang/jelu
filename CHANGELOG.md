@@ -1,3 +1,10 @@
+### [0.90.4](https://github.com/bayang/jelu/compare/v0.90.3...v0.90.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* refuse the setup login once the first user exists ([#385](https://github.com/bayang/jelu/issues/385)) ([978c8fe](https://github.com/bayang/jelu/commit/978c8feb9bd572354ccf759c2476fba34151910d))
+
 ### [0.90.3](https://github.com/bayang/jelu/compare/v0.90.2...v0.90.3) (2026-12-04)
 
 
