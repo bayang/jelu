@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
 import org.springframework.security.authentication.AuthenticationProvider
-import org.springframework.security.authentication.ProviderManager
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
@@ -108,7 +107,11 @@ class SecurityConfig(
         if (properties.auth.ldap.enabled) {
             val dao = DaoAuthenticationProvider(userDetailsService)
             dao.setPasswordEncoder(passwordEncoder)
-            http.authenticationManager(ProviderManager(authenticationProvider!!, dao))
+            // Added as providers rather than as a whole AuthenticationManager: a manager set here
+            // replaces the one HttpSecurity builds, and with it the providers oauth2Login adds.
+            http
+                .authenticationProvider(authenticationProvider!!)
+                .authenticationProvider(dao)
         }
         if (properties.auth.proxy.enabled) {
             http.addFilterBefore(authHeaderFilter, UsernamePasswordAuthenticationFilter::class.java)
