@@ -54,7 +54,7 @@ class UsersController(
 
     @Operation(description = "tells if the initial setup has been done (first user has been created)")
     @GetMapping(path = ["/setup/status"])
-    fun setupStatus(session: HttpSession) = mapOf<String, Boolean>("isInitialSetup" to repository.isInitialSetup())
+    fun setupStatus() = mapOf<String, Boolean>("isInitialSetup" to repository.isInitialSetup())
 
     @GetMapping(path = ["/users/me"])
     fun authenticatedUser(
