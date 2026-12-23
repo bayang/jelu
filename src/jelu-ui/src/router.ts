@@ -93,6 +93,12 @@ const router = createRouter({
             beforeEnter: [isLogged],
         },
         {
+            path: '/shelves',
+            component: () => import(/* webpackChunkName: "recommend" */ './components/UserShelves.vue'),
+            name: 'shelves',
+            beforeEnter: [isLogged],
+        },
+        {
             path: '/authors',
             component: () => import(/* webpackChunkName: "recommend" */ './components/AuthorsList.vue'),
             name: 'authors',
