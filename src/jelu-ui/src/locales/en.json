@@ -154,6 +154,8 @@
         "shelves": "Shelves",
         "shelves_max_number_reached" : "Maximum number of shelves is reached. Delete existing ones to add more.",
         "shelf_choose_tag" : "Pick a tag to create the corresponding shelf",
+        "shelves_empty" : "No shelves yet. A shelf is a shortcut to one of your tags: add tags to your books, then create shelves from them in your profile.",
+        "shelves_empty_create" : "No shelves yet. A shelf is a shortcut to one of your tags: add tags to your books first, then pick one here.",
         "custom_lists" : "custom lists",
         "choose_currency": "Select your currency",
         "api_tokens" : "API Tokens",
