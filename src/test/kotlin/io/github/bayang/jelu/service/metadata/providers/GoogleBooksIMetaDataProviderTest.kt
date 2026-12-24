@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.util.ReflectionTestUtils
 import org.springframework.web.client.RestClient
 import tools.jackson.databind.json.JsonMapper
+import java.util.Optional
 
 class GoogleBooksIMetaDataProviderTest {
     @Autowired
@@ -145,5 +146,47 @@ class GoogleBooksIMetaDataProviderTest {
         Assertions.assertEquals("&quot;Earth is no longer the center of the universe.", result.summary)
 
         mockWebServer.shutdown()
+    }
+
+    @Test
+    fun fetchMetadata_noMatchingBook_returnsEmpty() {
+        Assertions.assertTrue(fetchMetadata("""{ "kind": "books#volumes", "totalItems": 0 }""").isEmpty)
+        Assertions.assertTrue(fetchMetadata("""{ "kind": "books#volumes", "totalItems": 0, "items": [] }""").isEmpty)
+    }
+
+    @Test
+    fun fetchMetadata_missingFields_returnsOtherFields() {
+        val result = fetchMetadata("""{ "items": [{ "id": "0GJOMQAACAAJ", "volumeInfo": { "title": "Genesis Fleet" } }] }""").get()
+
+        Assertions.assertEquals("Genesis Fleet", result.title)
+        Assertions.assertEquals("0GJOMQAACAAJ", result.googleId)
+        Assertions.assertNull(result.isbn10)
+        Assertions.assertNull(result.isbn13)
+        Assertions.assertNull(result.language)
+        Assertions.assertNull(result.publishedDate)
+    }
+
+    private fun fetchMetadata(response: String): Optional<MetadataDto> {
+        val mockWebServer = MockWebServer()
+        val url = mockWebServer.url("/")
+        mockWebServer.enqueue(MockResponse().setBody(response).addHeader("Content-Type", "application/json"))
+        val jeluProperties =
+            JeluProperties(
+                JeluProperties.Database(""),
+                JeluProperties.Files("", "", true),
+                JeluProperties.Session(1),
+                JeluProperties.Cors(),
+                JeluProperties.Metadata(JeluProperties.Calibre("")),
+                JeluProperties.Auth(JeluProperties.Ldap(), JeluProperties.Proxy()),
+                listOf(JeluProperties.MetaDataProvider("google", true, "fake-google-api-key")),
+            )
+        val service = GoogleBooksIMetaDataProvider(webClient, jeluProperties, JsonMapper())
+        ReflectionTestUtils.setField(service, "scheme", url.scheme)
+        ReflectionTestUtils.setField(service, "host", url.host)
+        ReflectionTestUtils.setField(service, "port", url.port)
+
+        mockWebServer.use {
+            return service.fetchMetadata(MetadataRequestDto("9781785650406"), mapOf())
+        }
     }
 }
