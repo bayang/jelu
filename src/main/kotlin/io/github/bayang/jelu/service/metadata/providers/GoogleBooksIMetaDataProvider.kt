@@ -53,8 +53,9 @@ class GoogleBooksIMetaDataProvider(
                         if (b.isNullOrBlank()) {
                             Optional.empty()
                         } else {
-                            val value = parseBook(objectMapper.readTree(b)["items"].get(0))
-                            Optional.of(value)
+                            // there is no "items" field when no book matches the query
+                            val item = objectMapper.readTree(b).path("items").path(0)
+                            if (item.isMissingNode) Optional.empty() else Optional.of(parseBook(item))
                         }
                     } else {
                         null
@@ -92,15 +93,15 @@ class GoogleBooksIMetaDataProvider(
     private fun parseBook(node: JsonNode): MetadataDto {
         val dto = MetadataDto()
         val volumeInfo = node.get("volumeInfo")
-        val identifiers = volumeInfo.get("industryIdentifiers").asIterable()
+        val identifiers = volumeInfo.path("industryIdentifiers").asIterable()
         dto.title = volumeInfo.get("title").asString()
         dto.googleId = node.get("id").asString()
         dto.isbn10 = identifiers.find { it.get("type").asString() == "ISBN_10" }?.get("identifier")?.asString()
         dto.isbn13 = identifiers.find { it.get("type").asString() == "ISBN_13" }?.get("identifier")?.asString()
         dto.authors = extractAuthors(volumeInfo)
         dto.image = extractImage(volumeInfo)
-        dto.language = volumeInfo.get("language").asString()
-        dto.publishedDate = volumeInfo.get("publishedDate").asString()
+        dto.language = volumeInfo.get("language")?.asString()
+        dto.publishedDate = volumeInfo.get("publishedDate")?.asString()
         dto.summary = summary(node)
 
         return dto
